@@ -851,6 +851,13 @@ class ControlProtocolTest {
         assertEquals(200, res.status)
     }
 
+    @Test fun hostGuard_bracketedIpv6Host_allowed() {
+        // ControlHosts.hostHeaderName must strip the brackets and port from an IPv6 literal.
+        val r = HttpRequest("GET", "/api/state", mapOf("HOST" to "[fe80::1]:8765"), "")
+        val res = ControlProtocol.route(r, FakeControlRuntime(), setOf("fe80::1", "127.0.0.1", "localhost"))
+        assertEquals(200, res.status)
+    }
+
     @Test fun hostGuard_foreignHost_403() {
         val res = route(req("GET", "/api/state", host = "evil.example.com"))
         assertEquals(403, res.status)
