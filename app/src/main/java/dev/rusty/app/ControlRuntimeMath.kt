@@ -1,7 +1,5 @@
 package dev.rusty.app
 
-import kotlin.math.roundToInt
-
 /**
  * The `/api/volume` arithmetic, as pure functions of what [android.media.AudioManager] reports.
  *
@@ -22,17 +20,17 @@ object ControlVolumeMath {
     fun isFixed(max: Int, systemReportsFixed: Boolean): Boolean = max <= 0 || systemReportsFixed
 
     /** The percentage a stream at [value] of [max] actually sits at. 0 when there is no stream to
-     *  divide by, which pairs with [isFixed] reporting that stream as fixed. */
-    fun percent(value: Int, max: Int): Int =
-        if (max <= 0) 0 else (value * 100f / max).roundToInt()
+     *  divide by, which pairs with [isFixed] reporting that stream as fixed. Delegates to
+     *  [SystemVolume.toPercent] so there is one mapping. */
+    fun percent(value: Int, max: Int): Int = SystemVolume.toPercent(value, max) ?: 0
 
     /**
-     * The stream step a requested [percent] maps to. Rounded (not truncated) so a request lands on
-     * the nearest real step, and clamped into `0..max`: the router already validates 0..100, but
-     * `setStreamVolume` throws on an out-of-range index and this is the last line before it.
+     * The stream step a requested [percent] maps to, via [SystemVolume.toIndex] — rounded to the
+     * nearest real step, clamped into `0..max`, and never 0 for a non-zero request (1% is the
+     * quietest step, not mute). The router already validates 0..100, but `setStreamVolume` throws
+     * on an out-of-range index and this is the last line before it.
      */
-    fun step(percent: Int, max: Int): Int =
-        if (max <= 0) 0 else (percent / 100f * max).roundToInt().coerceIn(0, max)
+    fun step(percent: Int, max: Int): Int = SystemVolume.toIndex(percent, max)
 }
 
 /**
