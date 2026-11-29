@@ -56,6 +56,7 @@ class ControlPanelsTest {
         assertEquals("oled", ControlLockscreenThemes.wire(ScreensaverThemeId.OLED))
         assertEquals("canvas", ControlLockscreenThemes.wire(ScreensaverThemeId.CANVAS))
         assertEquals("watch", ControlLockscreenThemes.wire(ScreensaverThemeId.WATCH))
+        assertEquals("watch_milkdrop", ControlLockscreenThemes.wire(ScreensaverThemeId.WATCH_MILKDROP))
         assertEquals("slideshow", ControlLockscreenThemes.wire(ScreensaverThemeId.SLIDESHOW))
     }
 
@@ -81,6 +82,7 @@ class ControlPanelsTest {
                 ScreensaverThemeId.OLED,
                 ScreensaverThemeId.CANVAS,
                 ScreensaverThemeId.WATCH,
+                ScreensaverThemeId.WATCH_MILKDROP,
                 ScreensaverThemeId.SLIDESHOW,
             ),
             ControlLockscreenThemes.selectable(slideshowEnabled = true),
@@ -91,6 +93,7 @@ class ControlPanelsTest {
                 ScreensaverThemeId.OLED,
                 ScreensaverThemeId.CANVAS,
                 ScreensaverThemeId.WATCH,
+                ScreensaverThemeId.WATCH_MILKDROP,
             ),
             ControlLockscreenThemes.selectable(slideshowEnabled = false),
         )

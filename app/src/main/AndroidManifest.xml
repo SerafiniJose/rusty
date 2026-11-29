@@ -32,6 +32,15 @@
 
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- MilkDrop screensaver reads the .milk preset and texture packs the MilkDrop app installed
+         under /sdcard/MilkDropApp. API 30 still honours READ_EXTERNAL_STORAGE for arbitrary files;
+         the MANAGE_EXTERNAL_STORAGE allowlist is the fallback on newer devices and is granted
+         through the system settings (or adb appops on this sideloaded build). -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+
     <!-- In-app update install (About sheet + remote-control page). Never silent: this only
          lets the app hand a downloaded APK to the system installer, which still asks for
          confirmation on the device screen (plus a one-time "allow from this source" grant). -->

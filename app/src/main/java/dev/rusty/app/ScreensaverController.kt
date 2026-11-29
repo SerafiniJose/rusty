@@ -340,6 +340,7 @@ class ScreensaverController(
         ScreensaverThemeId.OLED -> OledTheme()
         ScreensaverThemeId.CANVAS -> CanvasTheme()
         ScreensaverThemeId.WATCH -> WatchTheme()
+        ScreensaverThemeId.WATCH_MILKDROP -> WatchTheme(milkDropBackground = true)
         ScreensaverThemeId.SLIDESHOW -> SlideshowTheme()
     }
 
