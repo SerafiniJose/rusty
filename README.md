@@ -67,6 +67,9 @@ https://github.com/user-attachments/assets/973e78b3-98b2-4a9f-96a5-fc913f78ac96
   Canvas video dissolve across the fade, and as in the official client, the screen, the Home
   Assistant `media_player` and the remote-control page move to the next track when the fade
   starts, not when the old track has fully faded out.
+- **Spotify DJ** — when Spotify offers DJ, Rusty plays the set it picks, including the spoken
+  introductions and sign-offs between tracks, and keeps going page by page. Crossfade steps
+  aside while the DJ talks.
 - **Ambient now-playing screen** — album-art colour wash, drifting mesh background, accent-aware
   theming, and time-aligned **lyrics** that scroll with the track, active line highlighted.
   Optionally the track's looping **Spotify Canvas** video in place of static art. Drag the

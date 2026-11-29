@@ -55,9 +55,16 @@ librespot-discovery = { path = "vendor/librespot-discovery" }
 # its own platform's client id, so a credential handed over by a DESKTOP
 # controller is refused with INVALID_CREDENTIALS on an Android receiver and the
 # desktop client hangs on "Connecting..." forever, while the same account
-# connects fine from the phone (see issue #9). Drop this once a librespot
-# release newer than 0.8.0 carries the fix.
+# connects fine from the phone (see issue #9). Also carries the DJ support from
+# upstream PR #1797 (https://github.com/librespot-org/librespot/pull/1797):
+# resolve a lexicon session from its hm:// url, follow its next_page_url pages,
+# and synthesize narration through client-tts. Drop this once a librespot
+# release newer than 0.8.0 carries the fixes.
 librespot-core = { path = "vendor/librespot-core" }
+# Patch librespot-protocol to compile the two DJ narration protos that 0.8.0
+# ships but does not include in build.rs. Needed by PR #1797's client-tts call.
+# Drop this once a librespot release newer than 0.8.0 carries the feature.
+librespot-protocol = { path = "vendor/librespot-protocol" }
 # Patch librespot-playback with a Spotify-style crossfade from upstream PR #1756
 # (https://github.com/librespot-org/librespot/pull/1756): `PlayerConfig::crossfade`
 # and `Player::set_crossfade()` overlap the ending track with the preloaded next
@@ -68,16 +75,21 @@ librespot-core = { path = "vendor/librespot-core" }
 # hand (its context in the PR is dev-branch-only code). Local change on top: the
 # PR blends a manual skip over the full crossfade too; here a track the listener
 # picks only gets a 30 ms declick (`SKIP_FADE`), so the crossfade is kept for one
-# track running into the next. Drop this once a librespot release newer than
-# 0.8.0 carries the feature (and re-check the skip behaviour).
+# track running into the next. Also carries the DJ narration and mono-input
+# support from PR #1797 (narration is skipped in passthrough mode). Local change
+# on top: a track or its successor carrying DJ lines skips the crossfade so the
+# speech is not blended with music. Drop this once a librespot release newer
+# than 0.8.0 carries the features (and re-check the skip behaviour).
 librespot-playback = { path = "vendor/librespot-playback" }
 # Patch librespot-connect with the fix from upstream PR #1795
 # (https://github.com/librespot-org/librespot/pull/1795): picking a track in a list
 # in the Spotify app played the FIRST track of the context instead. The app's
 # `skip_to` carries `"track_uri": ""` next to the `track_uid` that names the pick,
 # and 0.8.0 takes the empty uri, fails to find it and falls back to index 0. Empty
-# uri/uid now count as not provided. Drop this once a librespot release newer
-# than 0.8.0 carries the fix.
+# uri/uid now count as not provided. Also carries the DJ support from PR #1797:
+# resolve the lexicon session, page through its sets, advertise `supports_dj`,
+# and hand each track's narration metadata to the player. Drop this once a
+# librespot release newer than 0.8.0 carries the fixes.
 librespot-connect = { path = "vendor/librespot-connect" }
 
 
