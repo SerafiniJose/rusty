@@ -22,12 +22,16 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
+import java.security.MessageDigest
 
 /**
  * The Home Assistant feature's view. Two states in one layout: a URL setup form, and a full-bleed
- * WebView showing the configured dashboard. The WebView is permissive for LAN HA (cleartext +
- * accept self-signed certs, scoped here) and persists cookies/DOM storage so login survives restarts.
+ * WebView showing the configured dashboard. Cleartext HTTP is allowed for LAN HA, but TLS is pinned
+ * trust-on-first-use, scoped to this fragment: a certificate is accepted only when its SHA-256
+ * fingerprint matches the pin stored for the configured origin, and an unknown or changed
+ * certificate needs an explicit "trust" tap. Persists cookies/DOM storage so login survives restarts.
  */
 class HomeAssistantFragment : Fragment(), InsetAware, FocusRestorable, ShellContribution {
 
@@ -40,6 +44,10 @@ class HomeAssistantFragment : Fragment(), InsetAware, FocusRestorable, ShellCont
     private lateinit var errorText: TextView
     private var lastLoadedUrl: String? = null
     private var trustedOrigin: String? = null
+    // True while a TLS trust prompt is up, so a second TLS error is cancelled instead of stacking dialogs.
+    private var sslDialogShowing: Boolean = false
+    private var sslDialog: android.app.Dialog? = null
+    private var sslPendingHandler: SslErrorHandler? = null
     private var lastDiscoveryOrigin: String? = null
     // Spec §5.1: throttle suppresses re-discovery only when we already have a RECENT SUCCESSFUL
     // discovery for the current origin. Stamped when the repo delivers HaDiscovery.Loaded.
@@ -194,10 +202,68 @@ class HomeAssistantFragment : Fragment(), InsetAware, FocusRestorable, ShellCont
         webView.addJavascriptInterface(haBridge, "RustyHaBridge")
         webView.webChromeClient = WebChromeClient()
         webView.webViewClient = object : WebViewClient() {
-            // DEFERRED BLOCKER: TLS is still accept-all for LAN self-signed HA. Awaiting a product
-            // decision (trust-prompt for self-signed vs. strict block). Do not ship as-is.
+            // TLS is trust-on-first-use per origin: proceed only when the presented certificate's
+            // SHA-256 matches the pin saved for the configured HA origin. An unknown pin prompts
+            // once; a changed pin (e.g. renewed self-signed cert) needs an explicit re-trust.
+            // Every other path cancels, so a LAN attacker can't impersonate HA and read its tokens.
             override fun onReceivedSslError(view: WebView?, handler: SslErrorHandler?, error: SslError?) {
-                handler?.proceed()
+                if (handler == null) return
+                val origin = trustedOrigin
+                val cert = error?.certificate?.x509Certificate
+                if (view == null || error == null || cert == null || origin == null || !isAdded ||
+                    HomeAssistantUrl.origin(error.url) != origin) {
+                    handler.cancel()
+                    return
+                }
+                val fingerprint = sha256Fingerprint(cert.encoded)
+                val key = SSL_PIN_PREFIX + origin
+                val pinned = prefs.getString(key, null)
+                if (pinned == fingerprint) {
+                    handler.proceed()
+                    return
+                }
+                // A dialog is already up for this WebView; never queue a second one behind it.
+                if (sslDialogShowing) {
+                    handler.cancel()
+                    return
+                }
+                sslDialogShowing = true
+                sslPendingHandler = handler
+                val dialog = MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(if (pinned == null) "Untrusted certificate" else "Certificate changed")
+                    .setMessage(
+                        if (pinned == null)
+                            "$origin presented this certificate:\n\nSHA-256\n$fingerprint\n\n" +
+                                "Trust it? Only do this if this is your own Home Assistant."
+                        else
+                            "$origin presented a different certificate than the one you trusted.\n\n" +
+                                "Old SHA-256\n$pinned\n\nNew SHA-256\n$fingerprint\n\n" +
+                                "Trust the new certificate? Only do this if you renewed it yourself."
+                    )
+                    .setPositiveButton(
+                        if (pinned == null) "Trust certificate" else "Trust new certificate"
+                    ) { _, _ ->
+                        sslPendingHandler = null
+                        prefs.edit().putString(key, fingerprint).apply()
+                        handler.proceed()
+                    }
+                    .setNegativeButton("Cancel") { _, _ ->
+                        sslPendingHandler = null
+                        handler.cancel()
+                    }
+                    .setOnCancelListener {
+                        sslPendingHandler = null
+                        handler.cancel()
+                    }
+                    .setOnDismissListener {
+                        sslDialogShowing = false
+                        sslDialog = null
+                        sslPendingHandler?.cancel()
+                        sslPendingHandler = null
+                    }
+                    .create()
+                sslDialog = dialog
+                dialog.show()
             }
 
             // Keep main-frame navigation inside the configured HA origin; hand off-origin links to the
@@ -576,6 +642,13 @@ class HomeAssistantFragment : Fragment(), InsetAware, FocusRestorable, ShellCont
     }
 
     override fun onDestroyView() {
+        // Cancel a pending certificate prompt with the view; otherwise the dialog outlives the
+        // fragment and keeps the old WebView's SslErrorHandler alive.
+        sslDialog?.dismiss()
+        sslDialog = null
+        sslPendingHandler?.cancel()
+        sslPendingHandler = null
+        sslDialogShowing = false
         webView.removeJavascriptInterface("RustyHaBridge")
         (webView.parent as? ViewGroup)?.removeView(webView)
         webView.destroy()
@@ -662,8 +735,15 @@ class HomeAssistantFragment : Fragment(), InsetAware, FocusRestorable, ShellCont
         }
     }
 
+    /** Colon-separated uppercase hex SHA-256 of a DER certificate — the stored pin format. */
+    private fun sha256Fingerprint(der: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(der).joinToString(":") { "%02X".format(it) }
+
     companion object {
         private const val PREFS_NAME = "spotify_receiver_prefs"
+
+        /** SharedPreferences key prefix for a staged TLS pin; appended with the HA origin. */
+        private const val SSL_PIN_PREFIX = "ha_ssl_sha256:"
 
         /** Origin-scoped pref keys for the active dashboard.  Written in [showDashboard]; read in
          *  [render] via [HomeAssistantDashboards.resolveActiveDashboard].  Cleared in [SettingsSheet]
