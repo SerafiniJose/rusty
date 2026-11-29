@@ -88,7 +88,13 @@ private object AndroidSecretStore {
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
         )
         object : SecretStore {
-            override fun get(name: String): String? = prefs.getString(name, null)
+            // One unreadable value (rotated key, partly corrupt file) must not crash the UI.
+            override fun get(name: String): String? = try {
+                prefs.getString(name, null)
+            } catch (e: Exception) {
+                Log.w(TAG, "could not read secret '$name'", e)
+                null
+            }
             override fun put(name: String, value: String) = prefs.edit().putString(name, value).apply()
             override fun remove(name: String) = prefs.edit().remove(name).apply()
         }

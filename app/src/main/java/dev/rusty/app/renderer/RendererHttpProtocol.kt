@@ -94,6 +94,10 @@ interface RendererRuntime {
  */
 object RendererHttpProtocol {
     private const val MAX_BODY_BYTES = 64 * 1024
+    // Total header budget: without it a LAN client can send endless small unique headers and grow
+    // the map until the process dies. Per-line cap alone does not bound the total.
+    private const val MAX_HEADER_BYTES = 16 * 1024
+    private const val MAX_HEADER_COUNT = 100
     private const val XML_CONTENT_TYPE = "text/xml; charset=\"utf-8\""
 
     // -------------------------------------------------------------------
@@ -102,6 +106,8 @@ object RendererHttpProtocol {
 
     fun parseRequest(input: InputStream): HttpRequest? {
         val requestLine = readLine(input) ?: return null
+        var headerBytes = requestLine.length + 2
+        if (headerBytes > MAX_HEADER_BYTES) return null
         val parts = requestLine.split(' ')
         if (parts.size < 2) return null
         val method = parts[0]
@@ -111,6 +117,9 @@ object RendererHttpProtocol {
         while (true) {
             val line = readLine(input) ?: return null
             if (line.isEmpty()) break
+            // Count the line and its CRLF, and bail before the map can grow unbounded.
+            headerBytes += line.length + 2
+            if (headerBytes > MAX_HEADER_BYTES || headers.size >= MAX_HEADER_COUNT) return null
             val idx = line.indexOf(':')
             if (idx < 0) return null
             val key = line.substring(0, idx).trim().uppercase()

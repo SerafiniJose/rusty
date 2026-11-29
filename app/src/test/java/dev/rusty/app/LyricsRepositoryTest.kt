@@ -1,6 +1,8 @@
 package dev.rusty.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,5 +56,20 @@ class LyricsRepositoryTest {
         val result = LyricsRepository.parse(json)
         assertEquals(LyricsKind.SYNCED, result.kind)
         assertTrue(result.bgColor == null && result.highlightColor == null)
+    }
+
+    @Test
+    fun cacheIsBoundedLruOf64() {
+        // No other JVM test writes this process-wide cache, so it starts empty here.
+        val ids = (0 until 64).map { "lru-$it" }
+        ids.forEach { LyricsRepository.remember(it, LyricsResult(LyricsKind.NONE)) }
+        // Touch the oldest so it becomes most-recently-used, then overflow by one.
+        assertNotNull(LyricsRepository.cached(ids.first()))
+        LyricsRepository.remember("lru-64", LyricsResult(LyricsKind.NONE))
+
+        assertEquals(64, LyricsRepository.cacheSize())
+        assertNull("least recently used entry evicted", LyricsRepository.cached(ids[1]))
+        assertNotNull("recently read entry survives", LyricsRepository.cached("lru-0"))
+        assertNotNull(LyricsRepository.cached("lru-64"))
     }
 }

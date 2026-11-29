@@ -274,6 +274,10 @@ class ImmichRepository(private val http: ImmichHttp = defaultHttp()) {
         private const val TAG = "ImmichRepository"
         private const val PEOPLE_PAGE_SIZE = 500
 
+        /** Immich JSON bodies are small; 8 MiB (same class of bound as camera snapshots) kills a
+         *  never-ending response with an IOException instead of an OutOfMemoryError. */
+        private const val MAX_IMMICH_RESPONSE_BYTES = 8L * 1024 * 1024
+
         /** `internal` so the pagination-cap test can assert the exact bound without duplicating
          *  the literal. 200 pages * 500/page = 100k people -- generous for any real library while
          *  still bounding a server that never terminates the hasNextPage loop. */
@@ -299,7 +303,15 @@ class ImmichRepository(private val http: ImmichHttp = defaultHttp()) {
                 if (body != null) conn.outputStream.use { it.write(body.toByteArray()) }
                 val code = conn.responseCode
                 val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                ImmichHttpResponse(code, stream?.use { it.readBytes().decodeToString() })
+                // Capped: a buggy or hostile self-hosted server must not stream until OOM. Keep
+                // the status code when the body is oversized, so a huge 401 still maps to AUTH.
+                val bytes = try {
+                    stream?.use { readCappedSoapBody(it, MAX_IMMICH_RESPONSE_BYTES) }
+                } catch (e: java.io.IOException) {
+                    Log.w(TAG, "immich response body over cap", e)
+                    null
+                }
+                ImmichHttpResponse(code, bytes?.decodeToString())
             } finally {
                 conn?.disconnect()
             }

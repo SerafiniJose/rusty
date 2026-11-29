@@ -1,6 +1,8 @@
 package dev.rusty.app.renderer
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -44,6 +46,32 @@ class RendererHttpProtocolTest {
         val req = RendererHttpProtocol.parseRequest(raw.byteInputStream())!!
         assertEquals("POST", req.method); assertEquals("hello", req.body)
         assertEquals("\"x#y\"", req.headers["SOAPACTION"])
+    }
+
+    @Test fun parseRequest_manySmallHeaders_rejected() {
+        val sb = StringBuilder("GET / HTTP/1.1\r\n")
+        for (i in 1..101) sb.append("X-$i: v\r\n")
+        sb.append("\r\n")
+        assertNull(RendererHttpProtocol.parseRequest(sb.toString().byteInputStream()))
+    }
+
+    @Test fun parseRequest_headerLineOverTotalBudget_rejected() {
+        // Under the 64 KB per-line cap but over the 16 KB total header budget.
+        val raw = "GET / HTTP/1.1\r\nX-Big: " + "a".repeat(17 * 1024) + "\r\n\r\n"
+        assertNull(RendererHttpProtocol.parseRequest(raw.byteInputStream()))
+    }
+
+    @Test fun parseRequest_maxHeaderCount_parses() {
+        val sb = StringBuilder("GET / HTTP/1.1\r\n")
+        for (i in 1..100) sb.append("X-$i: v\r\n")
+        sb.append("\r\n")
+        assertNotNull(RendererHttpProtocol.parseRequest(sb.toString().byteInputStream()))
+    }
+
+    @Test fun parseRequest_largeButNormalHeader_parses() {
+        val raw = "GET / HTTP/1.1\r\nX-Large: " + "a".repeat(1024) + "\r\n\r\n"
+        val req = RendererHttpProtocol.parseRequest(raw.byteInputStream())
+        assertNotNull(req); assertEquals(1024, req!!.headers["X-LARGE"]!!.length)
     }
 
     @Test fun deviceDescription_isServed() {
