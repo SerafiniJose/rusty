@@ -23,10 +23,10 @@ import dev.rusty.app.LanNetworkCallbacks
 import dev.rusty.app.NativeBridge
 import dev.rusty.app.R
 import dev.rusty.app.ServiceNotifications
+import dev.rusty.app.SystemVolume
 import java.util.UUID
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import kotlin.math.roundToInt
 
 /**
  * Composition root for the DLNA MediaRenderer feature: the UPnP network layer — a raw-socket
@@ -375,15 +375,13 @@ class MediaRendererService : Service(), RendererRuntime {
 
     override fun volumePercent(): Int {
         val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-        if (max <= 0) return 0
         val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
-        return (100f * current / max).roundToInt().coerceIn(0, 100)
+        return SystemVolume.toPercent(current, max) ?: 0
     }
 
     override fun setVolumePercent(v: Int) {
         val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-        val target = (v.coerceIn(0, 100) / 100f * max).roundToInt()
-        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, SystemVolume.toIndex(v, max), 0)
     }
 
     override fun muted(): Boolean = audioManager.isStreamMute(AudioManager.STREAM_MUSIC)

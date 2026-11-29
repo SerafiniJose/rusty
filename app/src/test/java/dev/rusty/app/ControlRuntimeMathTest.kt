@@ -1,6 +1,7 @@
 package dev.rusty.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -76,6 +77,24 @@ class ControlRuntimeMathTest {
         assertEquals(15, ControlVolumeMath.step(percent = 120, max = 15))
         assertEquals(0, ControlVolumeMath.step(percent = -5, max = 15))
         assertEquals(0, ControlVolumeMath.step(percent = 50, max = 0))
+    }
+
+    @Test
+    fun `a non-zero request is never mute — only 0 percent is step 0`() {
+        assertEquals(0, ControlVolumeMath.step(percent = 0, max = 15))
+        assertEquals(1, ControlVolumeMath.step(percent = 1, max = 15))
+        assertEquals(1, ControlVolumeMath.step(percent = 6, max = 15))
+        assertEquals(15, ControlVolumeMath.step(percent = 100, max = 15))
+    }
+
+    @Test
+    fun `no non-zero percent lands on step 0 on a 15-step stream`() {
+        for (percent in 1..100) {
+            assertTrue(
+                "percent $percent mapped to 0",
+                ControlVolumeMath.step(percent = percent, max = 15) >= 1,
+            )
+        }
     }
 
     // -- ControlHosts.localHosts ---------------------------------------------------------
