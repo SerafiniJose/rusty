@@ -3,7 +3,6 @@ package dev.rusty.app.milkdrop
 import android.content.Context
 import android.opengl.GLSurfaceView
 import android.os.Environment
-import android.os.SystemClock
 import android.util.AttributeSet
 import android.util.Log
 import android.view.Choreographer
@@ -39,10 +38,6 @@ class MilkDropView @JvmOverloads constructor(
 
     private var addOffset = 0
     private var playlistLoaded = false
-    private var pcmLogged = false
-    private var pcmFrames = 0L
-    private var pcmPeak = 0f
-    private var pcmLogAt = 0L
     private val shortBuffer = ShortArray(FEED_FLOATS)
 
     private var pacing = false
@@ -127,23 +122,6 @@ class MilkDropView @JvmOverloads constructor(
 
     /** Called on the audio thread by [MilkDropAudioTap]; never allocates per packet. */
     override fun onPcm(samples: FloatArray, count: Int) {
-        if (!pcmLogged) {
-            pcmLogged = true
-            Log.i(TAG, "PCM feed active: $count floats")
-        }
-        pcmFrames += count / CHANNELS
-        val now = SystemClock.elapsedRealtime()
-        if (pcmLogAt == 0L) pcmLogAt = now
-        for (i in 0 until count) {
-            val value = kotlin.math.abs(samples[i])
-            if (value > pcmPeak) pcmPeak = value
-        }
-        if (now - pcmLogAt >= 2_000L) {
-            Log.i(TAG, "PCM: $pcmFrames frames/2s, peak=$pcmPeak")
-            pcmFrames = 0
-            pcmPeak = 0f
-            pcmLogAt = now
-        }
         var offset = 0
         while (offset < count) {
             val n = minOf(count - offset, shortBuffer.size)
