@@ -7,6 +7,13 @@ All notable changes to Rusty are documented here. The format follows
 The section matching each release tag is published as that release's notes and is
 what the app shows under **About & updates → What's new**.
 
+## [Unreleased]
+
+### Added
+- Spotify's DJ now works on Rusty: it picks a fresh set, talks between tracks,
+  and keeps going page by page. Crossfade steps aside while the DJ speaks so
+  the narration is not blended with music.
+
 ## [2.8.2] - 2026-10-21
 
 ### Fixed
