@@ -53,10 +53,39 @@ object ControlHosts {
         val hosts = LinkedHashSet<String>()
         hosts += "localhost"
         hosts += "127.0.0.1"
+        hosts += "::1"
         for (address in addresses) {
             val bare = address.substringBefore('%').trim()
             if (bare.isNotEmpty()) hosts += bare
         }
         return hosts
+    }
+
+    /**
+     * The address a Host header names, or null when it is missing or malformed. An IPv6 literal
+     * must be bracketed per RFC 3986 (`[fe80::1]:8765`); an unbracketed one is rejected rather
+     * than misread as a hostname. A zone suffix (`[fe80::1%wlan0]`) is stripped: a Host header
+     * should not carry one, but the comparison must not hinge on that. Only addresses are
+     * accepted — never arbitrary names like `rusty.local`, which would weaken the DNS-rebinding
+     * guard.
+     */
+    fun hostHeaderName(hostHeader: String): String? {
+        val host = hostHeader.trim()
+        if (host.isEmpty()) return null
+        val name = if (host.startsWith("[")) {
+            val close = host.indexOf(']')
+            if (close < 0) return null
+            // Only an optional :port may follow the closing bracket.
+            val after = host.substring(close + 1)
+            if (after.isNotEmpty() && !after.startsWith(":")) return null
+            host.substring(1, close)
+        } else {
+            // A bare Host may carry one colon (the port); two or more is an unbracketed IPv6
+            // literal, which RFC 3986 forbids and the old substringBefore(':') misread.
+            if (host.indexOf(':') != host.lastIndexOf(':')) return null
+            host.substringBefore(':').trim()
+        }
+        val bare = name.substringBefore('%').trim().lowercase()
+        return bare.ifEmpty { null }
     }
 }

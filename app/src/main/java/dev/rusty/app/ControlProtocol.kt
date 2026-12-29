@@ -318,8 +318,7 @@ object ControlProtocol {
 
     private fun hostAllowed(req: HttpRequest, localHosts: Set<String>): Boolean {
         val host = req.headers["HOST"] ?: return false
-        val hostOnly = host.substringBefore(':').trim().lowercase()
-        if (hostOnly.isEmpty()) return false
+        val hostOnly = ControlHosts.hostHeaderName(host) ?: return false
         return localHosts.any { it.lowercase() == hostOnly }
     }
 
