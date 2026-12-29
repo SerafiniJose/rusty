@@ -154,6 +154,18 @@ static PLAYER_HANDLE: OnceLock<Mutex<Option<Arc<Player>>>> = OnceLock::new();
 /// outside the runtime (e.g. requestAccessToken) spawn an async task onto it.
 static RUNTIME_HANDLE: OnceLock<Mutex<Option<tokio::runtime::Handle>>> = OnceLock::new();
 
+/// The detached shutdown thread of a receiver `stopDevice` just signalled, kept until the
+/// next `startDevice` can join it. `stopDevice` empties the receiver slot immediately but its
+/// shutdown thread still owns the old runtime/libmdns responder for up to the grace period, so
+/// a start that raced it must join here before creating a replacement (two live responders
+/// abort the process).
+static PENDING_SHUTDOWN: OnceLock<Mutex<Option<thread::JoinHandle<()>>>> = OnceLock::new();
+
+/// Serializes `startDevice` calls. Without it, two starts that race the pending-shutdown join
+/// could both see an empty receiver slot and create two libmdns responders. Stops never take
+/// this lock, so the Android main thread is not blocked by a start.
+static START_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+
 /// Volume a NEW Connect session starts at, as librespot's raw `initial_volume` position
 /// (0..=u16::MAX). Read by the discovery loop just before each `build_active_session`, so a
 /// change made from settings applies to the next controller that connects — no receiver
@@ -224,6 +236,16 @@ fn runtime_handle_slot() -> &'static Mutex<Option<tokio::runtime::Handle>> {
     RUNTIME_HANDLE.get_or_init(|| Mutex::new(None))
 }
 
+/// Returns the process-wide pending-shutdown slot, initialising it on first use.
+fn pending_shutdown_slot() -> &'static Mutex<Option<thread::JoinHandle<()>>> {
+    PENDING_SHUTDOWN.get_or_init(|| Mutex::new(None))
+}
+
+/// Returns the process-wide start lock, initialising it on first use.
+fn start_lock() -> &'static Mutex<()> {
+    START_LOCK.get_or_init(|| Mutex::new(()))
+}
+
 /// Synchronously shuts an existing receiver down and waits for its runtime — and
 /// therefore its mDNS responder — to fully stop before returning.
 ///
@@ -251,8 +273,9 @@ fn shutdown_blocking(state: ReceiverState) {
 
 /// Signals an existing receiver to shut down and tears its runtime down on a
 /// detached thread, so callers (the Android service/main thread that invokes
-/// stopDevice()/onDestroy()) never block on the grace period.
-fn spawn_shutdown(state: ReceiverState) {
+/// stopDevice()/onDestroy()) never block on the grace period. The handle is returned so the
+/// next start can wait for that teardown to finish first.
+fn spawn_shutdown(state: ReceiverState) -> thread::JoinHandle<()> {
     let ReceiverState { runtime, shutdown_tx, discovery_handle, device_name, .. } = state;
     // Drop the runtime handle so token requests between stop and the next start are inert.
     *runtime_handle_slot().lock().unwrap_or_else(|poison| poison.into_inner()) = None;
@@ -270,7 +293,7 @@ fn spawn_shutdown(state: ReceiverState) {
         });
         runtime.shutdown_timeout(Duration::from_millis(200));
         info!("Native receiver '{}' fully stopped", device_name);
-    });
+    })
 }
 
 /// Derives a stable 40-char SHA-1 hex Spotify Connect device id from a persisted
@@ -395,8 +418,33 @@ pub extern "system" fn Java_dev_rusty_app_NativeBridge_startDevice(
         .map(Into::into)
         .unwrap_or_default();
 
+    // Serialize starts: two concurrent JNI starts must not both join the old shutdown and then
+    // create a responder. The guard is held for the whole start, which runs on a background
+    // thread; stopDevice does not take this lock and stays non-blocking.
+    let _start_guard = start_lock().lock().unwrap_or_else(|poison| poison.into_inner());
+
     let slot = receiver_slot();
     let mut guard = slot.lock().unwrap_or_else(|poison| poison.into_inner());
+
+    // A `stopDevice` that just returned has only *signalled* the old receiver: its shutdown
+    // thread (and libmdns responder) can outlive it for the whole grace period. Wait for it
+    // before creating any runtime, otherwise two live responders make the old `Service::drop`
+    // panic and abort. The handle is published under the receiver lock, so checking it under
+    // that lock cannot miss one; the join must run with the lock released.
+    loop {
+        let pending = pending_shutdown_slot()
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .take();
+        match pending {
+            Some(handle) => {
+                drop(guard);
+                let _ = handle.join();
+                guard = slot.lock().unwrap_or_else(|poison| poison.into_inner());
+            }
+            None => break,
+        }
+    }
 
     let bitrate = bitrate_from_kbps(bitrate_kbps);
     // Seeded before the idempotent-start check below: a duplicate start with a different
@@ -1232,12 +1280,18 @@ pub extern "system" fn Java_dev_rusty_app_NativeBridge_stopDevice(
     _class: JClass,
 ) {
     info!("stopDevice called");
-    let previous = receiver_slot()
-        .lock()
-        .unwrap_or_else(|poison| poison.into_inner())
-        .take();
-    match previous {
-        Some(state) => spawn_shutdown(state),
+    let mut guard = receiver_slot().lock().unwrap_or_else(|poison| poison.into_inner());
+    match guard.take() {
+        Some(state) => {
+            // Record the shutdown thread in the pending slot while still holding the receiver
+            // lock: a `startDevice` checks that slot under this same lock, so it can never see
+            // an empty receiver slot before the handle is visible, and must join it before
+            // creating a second libmdns responder (which aborts the process). Storing a handle
+            // does not block, so this stays non-blocking for the caller.
+            let handle = spawn_shutdown(state);
+            *pending_shutdown_slot().lock().unwrap_or_else(|poison| poison.into_inner()) =
+                Some(handle);
+        }
         None => info!("stopDevice: no active native receiver to stop"),
     }
 }
