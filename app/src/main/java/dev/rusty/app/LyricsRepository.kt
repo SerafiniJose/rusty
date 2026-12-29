@@ -4,15 +4,33 @@ import android.util.Log
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.concurrent.ConcurrentHashMap
+import java.util.Collections
 
 /**
  * Fetches + parses Spotify's color-lyrics for a track. Parsing is split from I/O so it's
- * unit-testable on the JVM. Results are cached per track id for the process lifetime.
+ * unit-testable on the JVM. Results are cached per track id in a bounded LRU.
  */
 object LyricsRepository {
     private const val TAG = "LyricsRepository"
-    private val cache = ConcurrentHashMap<String, LyricsResult>()
+    private const val MAX_CACHE = 64
+
+    // Access-order LRU so a long-lived process keeps only the tracks played recently.
+    private val cache = Collections.synchronizedMap(
+        object : LinkedHashMap<String, LyricsResult>(16, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, LyricsResult>) = size > MAX_CACHE
+        }
+    )
+
+    /** Test seam: the only cache write path, so tests need no network. */
+    internal fun remember(trackId: String, result: LyricsResult) {
+        cache[trackId] = result
+    }
+
+    /** Test seam: current cache size. */
+    internal fun cacheSize(): Int = cache.size
+
+    /** Test seam: cached result for [trackId], if any (a read bumps its recency). */
+    internal fun cached(trackId: String): LyricsResult? = cache[trackId]
 
     /** Pure: maps a color-lyrics JSON body to a [LyricsResult]. */
     fun parse(json: String): LyricsResult {
@@ -68,9 +86,9 @@ object LyricsRepository {
             when (val code = conn.responseCode) {
                 200 -> {
                     val body = conn.inputStream.bufferedReader().use { it.readText() }
-                    parse(body).also { if (it.kind != LyricsKind.ERROR) cache[trackId] = it }
+                    parse(body).also { if (it.kind != LyricsKind.ERROR) remember(trackId, it) }
                 }
-                404 -> LyricsResult(LyricsKind.NONE).also { cache[trackId] = it }
+                404 -> LyricsResult(LyricsKind.NONE).also { remember(trackId, it) }
                 else -> {
                     Log.w(TAG, "lyrics fetch HTTP $code for $trackId")
                     LyricsResult(LyricsKind.ERROR)

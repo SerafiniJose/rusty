@@ -37,8 +37,9 @@ class PiperEngine {
         }
         val samples = audio.samples
         if (samples.isEmpty() || audio.sampleRate <= 0) return false
-        out.writeBytes(WavPcm.encodeMono16(samples, audio.sampleRate))
-        return true
+        return runCatching { out.writeBytes(WavPcm.encodeMono16(samples, audio.sampleRate)) }
+            .onFailure { Log.w(TAG, "piper wav write failed for $voiceId", it) }
+            .isSuccess
     }
 
     private fun engineFor(voiceId: String, voiceDir: File): OfflineTts? {
