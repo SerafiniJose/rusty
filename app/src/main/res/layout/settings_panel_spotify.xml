@@ -403,6 +403,101 @@
             android:layout_marginTop="14dp"
             android:background="@color/surface_border" />
 
+        <!-- Now Playing cover size: the landscape card's side as a share of the content height
+             (Large = the 2.8.2 spread with 56dp/8dp margins). Steps down automatically when the
+             screen is too narrow for the info column; the portrait card is never resized. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/hanken_medium"
+                    android:text="Cover size"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/hanken_regular"
+                    android:text="Now Playing artwork; steps down if the screen is too narrow"
+                    android:textColor="@color/muted_dim"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/tv_focus_ring_gap_offset"
+                android:layout_weight="1">
+
+                <androidx.constraintlayout.helper.widget.Flow
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:constraint_referenced_ids="rbCoverSmall,rbCoverMedium,rbCoverLarge"
+                    app:flow_horizontalBias="0"
+                    app:flow_horizontalGap="24dp"
+                    app:flow_horizontalStyle="packed"
+                    app:flow_verticalGap="6dp"
+                    app:flow_wrapMode="chain"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <RadioButton
+                    android:id="@+id/rbCoverSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                    android:paddingVertical="4dp"
+                    android:buttonTint="@color/accent_fallback"
+                    android:fontFamily="@font/hanken_regular"
+                    android:foreground="@drawable/bg_tv_focus_switch"
+                    android:text="Small"
+                    android:textColor="@color/ink" />
+
+                <RadioButton
+                    android:id="@+id/rbCoverMedium"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                    android:paddingVertical="4dp"
+                    android:buttonTint="@color/accent_fallback"
+                    android:fontFamily="@font/hanken_regular"
+                    android:foreground="@drawable/bg_tv_focus_switch"
+                    android:text="Medium"
+                    android:textColor="@color/ink" />
+
+                <RadioButton
+                    android:id="@+id/rbCoverLarge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                    android:paddingVertical="4dp"
+                    android:buttonTint="@color/accent_fallback"
+                    android:fontFamily="@font/hanken_regular"
+                    android:foreground="@drawable/bg_tv_focus_switch"
+                    android:text="Large"
+                    android:textColor="@color/ink" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="14dp"
+            android:background="@color/surface_border" />
+
         <!-- Playback takeover: what a cast starting is allowed to take over. All default OFF. -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -562,7 +657,6 @@
             android:textSize="16sp" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_marginStart="@dimen/tv_focus_ring_gap_offset"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp">
@@ -628,7 +722,6 @@
                 android:textSize="16sp" />
 
             <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_marginStart="@dimen/tv_focus_ring_gap_offset"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp">

@@ -22,7 +22,7 @@ import com.google.android.material.tabs.TabLayout
 
 /**
  * The shell-owned tabbed settings card
- * (General · Screensaver · Slideshow · Remote Control · Voice · DLNA Player · Spotify ·
+ * (General · Lock screen · Slideshow · Remote Control · Voice · DLNA Player · Spotify ·
  * Home Assistant · Cameras).
  *
  * Replaces the old flat per-feature sheet. The shell ([HomeActivity]) opens this and lands it on
@@ -47,7 +47,7 @@ object SettingsSheet {
     /** Resolves a tab key to its (label, icon, panel layout). Feature tabs use their provider's layoutRes. */
     private fun shellTabSpecFor(key: SettingsTabKey): Tab = when (key) {
         SettingsTabKey.GENERAL -> Tab(key, "General", R.drawable.ic_mdi_cog, R.layout.settings_panel_general)
-        SettingsTabKey.SCREENSAVER -> Tab(key, "Screensaver", R.drawable.ic_mdi_weather_night, R.layout.settings_panel_screensaver)
+        SettingsTabKey.SCREENSAVER -> Tab(key, "Lock screen", R.drawable.ic_mdi_weather_night, R.layout.settings_panel_screensaver)
         SettingsTabKey.SLIDESHOW -> Tab(key, "Slideshow", R.drawable.ic_mdi_image, R.layout.settings_panel_slideshow)
         SettingsTabKey.REMOTE_CONTROL -> Tab(key, "Remote Control", R.drawable.ic_mdi_remote, R.layout.settings_panel_remote_control)
         SettingsTabKey.VOICE -> Tab(key, "Voice", R.drawable.ic_mdi_microphone, R.layout.settings_panel_voice)
@@ -126,7 +126,10 @@ object SettingsSheet {
             currentPanelCleanup = if (provider != null) {
                 provider.bind(panel)
             } else {
-                bindShellPanel(spec.key, activity, panel, onFeatureTabsChanged = { resyncTabs() })
+                bindShellPanel(spec.key, activity, panel, onFeatureTabsChanged = { resyncTabs() }, onPreview = {
+                    dialog.dismiss()
+                    activity.showScreensaver()
+                })
             }
         }
 
@@ -196,9 +199,10 @@ object SettingsSheet {
         activity: HomeActivity,
         panel: View,
         onFeatureTabsChanged: () -> Unit,
+        onPreview: () -> Unit,
     ): () -> Unit = when (key) {
         SettingsTabKey.GENERAL -> bindGeneral(activity, panel, onFeatureTabsChanged)
-        SettingsTabKey.SCREENSAVER -> bindScreensaver(activity, panel)
+        SettingsTabKey.SCREENSAVER -> bindScreensaver(activity, panel, onPreview)
         else -> ({ })  // Feature tabs handled via SettingsPanelProvider; should not reach here.
     }
 
@@ -354,16 +358,20 @@ object SettingsSheet {
     private fun bindScreensaver(
         activity: HomeActivity,
         panel: View,
+        onPreview: () -> Unit,
     ): () -> Unit {
-        // Theme selector — a reflowing row of radio buttons (Clock / OLED / Canvas / Slideshow),
-        // positioned by a ConstraintLayout Flow that wraps only when the width runs out. They are
-        // NOT inside a RadioGroup (it only auto-manages direct children, and Flow-positioned
-        // children are not that), so exclusivity is enforced here:
+        val prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        panel.findViewById<View>(R.id.btnLockScreenPreview).setOnClickListener { onPreview() }
+
+        // Theme selector — a reflowing row of radio buttons (Clock / Canvas / Slideshow),
+        // positioned by a ConstraintLayout Flow that wraps only when the width runs out. OLED is
+        // not offered here: it is presented as a Clock *style* in the rowClockStyles row below and
+        // keeps its stored/wire id. They are NOT inside a RadioGroup (it only auto-manages direct
+        // children, and Flow-positioned children are not that), so exclusivity is enforced here:
         // checking one unchecks the others. [suppressThemeCallback] stops the programmatic
         // re-check below (and the sibling unchecks) from looping back into applyScreensaverTheme.
         val themeRadios: List<Pair<RadioButton, ScreensaverThemeId>> = listOf(
             R.id.rbThemeClock to ScreensaverThemeId.CLOCK,
-            R.id.rbThemeOled to ScreensaverThemeId.OLED,
             R.id.rbThemeCanvas to ScreensaverThemeId.CANVAS,
             R.id.rbThemeSlideshow to ScreensaverThemeId.SLIDESHOW,
         ).map { (viewId, themeId) -> panel.findViewById<RadioButton>(viewId) to themeId }
@@ -381,41 +389,87 @@ object SettingsSheet {
         val storedTheme = activity.currentScreensaverThemeId
         val initialTheme = SlideshowDisable.initialTheme(storedTheme, activity.isSlideshowEnabled)
         if (initialTheme != storedTheme) activity.applyScreensaverTheme(initialTheme)
-        checkTheme(initialTheme)
+        // The Theme row shows Clock for a stored OLED: pickerTheme maps OLED onto the Clock radio.
+        checkTheme(ClockAppearance.pickerTheme(initialTheme))
+
+        // Clock styles — the built-in backdrops, OLED and the user's own style as one exclusive row, each
+        // by its [ClockAppearance.styleKey]. OLED is the odd one out: it is a theme id, not a
+        // backdrop, so picking it applies that theme; picking any other stores it and pulls a
+        // stored OLED back to Clock so the new style is actually visible (OLED only arrives from
+        // this row or the remote API, which keeps the wire contract unchanged).
+        val oledKey = ScreensaverThemeId.OLED.prefValue
+        val customRadio = panel.findViewById<RadioButton>(R.id.rbClockStyleCustom)
+        val styleRadios: List<Pair<RadioButton, String>> = listOf(
+            R.id.rbBackdropAmbient to ClockBackdrop.AMBIENT.prefValue,
+            R.id.rbBackdropMidnight to ClockBackdrop.MIDNIGHT.prefValue,
+            R.id.rbBackdropSlate to ClockBackdrop.SLATE.prefValue,
+            R.id.rbBackdropEmber to ClockBackdrop.EMBER.prefValue,
+            R.id.rbBackdropPaper to ClockBackdrop.PAPER.prefValue,
+            R.id.rbBackdropSnowfall to ClockBackdrop.SNOWFALL.prefValue,
+            R.id.rbClockStyleOled to oledKey,
+        ).map { (viewId, key) -> panel.findViewById<RadioButton>(viewId) to key } +
+            (customRadio to CustomClockStyles.SELECTED)
+        var clockStyleIsOled = initialTheme == ScreensaverThemeId.OLED
+        var suppressStyleCallback = false
+        fun checkClockStyles() {
+            suppressStyleCallback = true
+            val custom = CustomClockStyles.saved(prefs)
+            customRadio.text = custom?.name
+            customRadio.visibility = if (custom != null) View.VISIBLE else View.GONE
+            val current = ClockAppearance.styleKey(prefs, activity.currentScreensaverThemeId)
+            styleRadios.forEach { (radio, key) -> radio.isChecked = key == current }
+            suppressStyleCallback = false
+        }
+        checkClockStyles()
+
+        // The style/scrim rows follow the resolved theme: Clock/OLED show the styles, Clock/Canvas
+        // the scrim. The trailing divider lives inside clockOptions, so hiding the rows never
+        // leaves an orphan double divider above the 24-hour row.
+        val rowClockStyles = panel.findViewById<View>(R.id.rowClockStyles)
+        val rowClockScrim = panel.findViewById<View>(R.id.rowClockScrim)
+        val clockOptions = panel.findViewById<View>(R.id.clockOptions)
+        fun refreshClockRows(id: ScreensaverThemeId) {
+            val styles = ClockAppearance.showsClockStyles(id)
+            val scrim = ClockAppearance.showsScrim(id)
+            rowClockStyles.visibility = if (styles) View.VISIBLE else View.GONE
+            rowClockScrim.visibility = if (scrim) View.VISIBLE else View.GONE
+            clockOptions.visibility = if (styles || scrim) View.VISIBLE else View.GONE
+        }
+        refreshClockRows(activity.currentScreensaverThemeId)
+
+        fun showClockTheme(theme: ScreensaverThemeId) {
+            clockStyleIsOled = theme == ScreensaverThemeId.OLED
+            if (activity.currentScreensaverThemeId != theme) activity.applyScreensaverTheme(theme)
+            checkClockStyles()
+            refreshClockRows(activity.currentScreensaverThemeId)
+        }
+        styleRadios.forEach { (radio, key) ->
+            radio.setOnCheckedChangeListener { _, isChecked ->
+                if (!isChecked || suppressStyleCallback) return@setOnCheckedChangeListener
+                if (key != oledKey) prefs.edit().putString(ClockAppearance.KEY_BACKDROP, key).apply()
+                showClockTheme(if (key == oledKey) ScreensaverThemeId.OLED else ScreensaverThemeId.CLOCK)
+            }
+        }
+        CustomClockStylePanel.bind(activity, panel, prefs) {
+            showClockTheme(ScreensaverThemeId.CLOCK)
+            checkTheme(ScreensaverThemeId.CLOCK)
+        }
+
         themeRadios.forEach { (radio, themeId) ->
             radio.setOnCheckedChangeListener { _, isChecked ->
                 if (!isChecked || suppressThemeCallback) return@setOnCheckedChangeListener
                 suppressThemeCallback = true
                 themeRadios.forEach { (other, _) -> if (other !== radio) other.isChecked = false }
                 suppressThemeCallback = false
-                activity.applyScreensaverTheme(themeId)
-            }
-        }
-
-        // Clock face appearance — backdrop + scrim. These are app-wide prefs, not per-theme, and
-        // ClockTheme re-reads them on its 1 Hz bind so the face already on screen updates live.
-        val prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val backdropRadios: List<Pair<RadioButton, ClockBackdrop>> = listOf(
-            R.id.rbBackdropAmbient to ClockBackdrop.AMBIENT,
-            R.id.rbBackdropMidnight to ClockBackdrop.MIDNIGHT,
-            R.id.rbBackdropSlate to ClockBackdrop.SLATE,
-            R.id.rbBackdropEmber to ClockBackdrop.EMBER,
-            R.id.rbBackdropPaper to ClockBackdrop.PAPER,
-        ).map { (viewId, backdrop) -> panel.findViewById<RadioButton>(viewId) to backdrop }
-        var suppressBackdropCallback = false
-        fun checkBackdrop(backdrop: ClockBackdrop) {
-            suppressBackdropCallback = true
-            backdropRadios.forEach { (radio, id) -> radio.isChecked = id == backdrop }
-            suppressBackdropCallback = false
-        }
-        checkBackdrop(ClockAppearance.backdrop(prefs))
-        backdropRadios.forEach { (radio, backdrop) ->
-            radio.setOnCheckedChangeListener { _, isChecked ->
-                if (!isChecked || suppressBackdropCallback) return@setOnCheckedChangeListener
-                suppressBackdropCallback = true
-                backdropRadios.forEach { (other, _) -> if (other !== radio) other.isChecked = false }
-                suppressBackdropCallback = false
-                prefs.edit().putString(ClockAppearance.KEY_BACKDROP, backdrop.prefValue).apply()
+                // Remember the selected Clock style while switching to another saver in this sheet.
+                val applied = if (themeId == ScreensaverThemeId.CLOCK && clockStyleIsOled) {
+                    ScreensaverThemeId.OLED
+                } else {
+                    themeId
+                }
+                activity.applyScreensaverTheme(applied)
+                checkClockStyles()
+                refreshClockRows(activity.currentScreensaverThemeId)
             }
         }
 

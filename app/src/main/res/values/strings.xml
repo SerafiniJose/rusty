@@ -28,6 +28,7 @@
     <string name="camera_next_description">Next camera</string>
     <string name="camera_connecting">Connecting…</string>
     <string name="camera_reconnecting">Reconnecting… (attempt %1$d, retrying in %2$ds)</string>
+    <string name="camera_gave_up">The camera is not answering. Back to the grid.</string>
     <string name="camera_retry">Retry</string>
     <string name="camera_fatal_auth">Authentication failed. Check the camera credentials.</string>
     <string name="camera_fatal_not_found">Stream not found.</string>

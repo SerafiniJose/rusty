@@ -276,6 +276,19 @@ private class SpotifySettingsPanel(
             renderSummaries()
         }
 
+        // Now Playing cover size (landscape card only; the portrait card keeps its own width-driven
+        // size). Same prefs file SpotifyFragment reads, so a pick resizes a visible Now Playing live.
+        val coverSizePrefs = activity.getSharedPreferences(RENDERER_PREFS_NAME, Context.MODE_PRIVATE)
+        bindRadioChoice(
+            options = listOf(
+                panel.findViewById<RadioButton>(R.id.rbCoverSmall) to CoverSize.SMALL,
+                panel.findViewById<RadioButton>(R.id.rbCoverMedium) to CoverSize.MEDIUM,
+                panel.findViewById<RadioButton>(R.id.rbCoverLarge) to CoverSize.LARGE,
+            ),
+            selected = CoverSizeSettings.get(coverSizePrefs),
+            onSelect = { CoverSizeSettings.set(coverSizePrefs, it) },
+        )
+
         // ---- Playback takeover -------------------------------------------------
         val takeoverPageSwitch = panel.findViewById<SwitchMaterial>(R.id.switchTakeoverPage)
         takeoverPageSwitch.isChecked = activity.isTakeoverPageEnabled

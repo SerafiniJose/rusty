@@ -693,6 +693,7 @@ class CameraPlayback(
         frameMetadataListener = frameListener
         p.setMediaSource(
             RtspMediaSource.Factory()
+                .setSocketFactory(RtspBasicAuthFix.socketFactory)
                 .setForceUseRtpTcp(cam.forceTcp)
                 .createMediaSource(MediaItem.fromUri(uri)),
         )

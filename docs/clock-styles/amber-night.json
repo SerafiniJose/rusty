@@ -1,0 +1,15 @@
+{
+  "format": "rusty-clock-style",
+  "version": 1,
+  "name": "Amber Night",
+  "colors": {
+    "text": "#F6EBDD",
+    "textMuted": "#C9B8A3",
+    "backgroundStart": "#2A1A10",
+    "backgroundEnd": "#0B0806",
+    "accent": "#F2A541"
+  },
+  "typography": {
+    "display": "bricolage_regular"
+  }
+}

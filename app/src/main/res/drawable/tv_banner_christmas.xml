@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tv_banner with a Santa hat in place of the orange accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <!-- Dark card, matching the launcher icon background. -->
+    <path
+        android:fillColor="#20252B"
+        android:pathData="M0,0h320v180h-320z" />
+
+    <!-- Logo composition, centered and scaled up into the 320x180 frame. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.5"
+        android:scaleY="1.5"
+        android:translateX="106"
+        android:translateY="36">
+
+        <group
+            android:pivotX="67.75"
+            android:pivotY="51"
+            android:scaleX="0.64"
+            android:scaleY="0.64"
+            android:translateX="-13.75"
+            android:translateY="3">
+
+            <!-- Green receiver/audio waves. -->
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#1ED760"
+                android:strokeWidth="6"
+                android:strokeLineCap="round"
+                android:pathData="M71,41 C78,47 78,61 71,67" />
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#1ED760"
+                android:strokeWidth="6"
+                android:strokeLineCap="round"
+                android:pathData="M80,31 C94,43 94,65 80,77" />
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#1ED760"
+                android:strokeWidth="5"
+                android:strokeLineCap="round"
+                android:pathData="M88,22 C108,40 108,68 88,86" />
+
+
+            <!-- Central record / target symbol. -->
+            <path
+                android:fillColor="#0A0C0F"
+                android:pathData="M54,25 A29,29 0,1 0,54.1 25 Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M54,32 A22,22 0,1 0,54.1 32 Z" />
+            <path
+                android:fillColor="#111418"
+                android:pathData="M54,39 A15,15 0,1 0,54.1 39 Z" />
+            <path
+                android:fillColor="#1ED760"
+                android:pathData="M54,46 A8,8 0,1 0,54.1 46 Z" />
+            <path
+                android:fillColor="#74F29A"
+                android:pathData="M50,49 A2.3,2.3 0,1 0,50.1 49 Z" />
+
+            <!-- Santa hat, resting on the record. -->
+            <group
+                android:pivotX="54"
+                android:pivotY="54"
+                android:rotation="-8">
+                <group
+                    android:pivotX="54"
+                    android:pivotY="36"
+                    android:scaleX="0.95"
+                    android:scaleY="0.95"
+                    android:translateY="-4">
+                    <path
+                        android:fillColor="#E5322D"
+                        android:pathData="M73,30 C73,15 66,4 54,4 C42,4 33,10 30,20 L36,23 C38,19 41,17 45,17 C40,20 37,25 36,30 Z" />
+                    <path
+                        android:fillColor="#B3201F"
+                        android:pathData="M45,17 C50,14 56,15 60,19 C54,18 48,20 43,30 L36,30 C37,25 40,20 45,17 Z" />
+                    <path
+                        android:fillColor="#FFFFFF"
+                        android:pathData="M32,17.5 A5.5,5.5 0,1 0,32.1 17.5 Z" />
+                    <path
+                        android:fillColor="#FFFFFF"
+                        android:pathData="M37,27 H71 A4.5,4.5 0,0 1,71 36 H37 A4.5,4.5 0,0 1,37 27 Z" />
+                </group>
+            </group>
+        </group>
+    </group>
+</vector>

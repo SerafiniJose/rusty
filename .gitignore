@@ -31,6 +31,7 @@ local.properties
 sketches/
 design/
 *.mp4
+!app/src/main/res/raw/*.mp4
 notes/
 
 # Local release procedure notes — kept locally, not tracked

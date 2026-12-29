@@ -26,13 +26,13 @@ https://github.com/user-attachments/assets/973e78b3-98b2-4a9f-96a5-fc913f78ac96
 
 ## Screenshots
 
-| Now playing | Synced lyrics | Screensaver · Clock |
+| Now playing | Synced lyrics | Lock screen · Clock |
 | --- | --- | --- |
-| ![Now playing](screenshots/now-playing.png) | ![Lyrics](screenshots/lyrics.png) | ![Clock screensaver face](screenshots/screensaver-clock.png) |
+| ![Now playing](screenshots/now-playing.png) | ![Lyrics](screenshots/lyrics.png) | ![Clock lock screen](screenshots/screensaver-clock.png) |
 
-| Screensaver · OLED | Home Assistant | On-screen launcher |
+| Lock screen · OLED | Home Assistant | On-screen launcher |
 | --- | --- | --- |
-| ![OLED screensaver face](screenshots/screensaver-oled.png) | ![Home Assistant dashboard](screenshots/home-assistant.png) | ![On-screen launcher](screenshots/launcher.png) |
+| ![OLED lock screen](screenshots/screensaver-oled.png) | ![Home Assistant dashboard](screenshots/home-assistant.png) | ![On-screen launcher](screenshots/launcher.png) |
 
 | Settings | Services & status | Cameras |
 | --- | --- | --- |
@@ -77,8 +77,9 @@ https://github.com/user-attachments/assets/973e78b3-98b2-4a9f-96a5-fc913f78ac96
 
 **When nothing is playing**
 
-- **Screensaver** — after an idle timeout, a clean **Clock** face, a burn-in-safe **OLED** face,
-  the track's **Canvas**, or your own photos. It wakes gently back to now-playing.
+- **Lock screen** — after an idle timeout, a clean **Clock** in one of seven styles (or
+  [one you make yourself](docs/clock-styles.md)), the track's **Canvas**, or your own photos. The
+  **OLED** style is burn-in-safe. It wakes gently back to now-playing.
 - **Immich Slideshow** — point Rusty at a self-hosted [Immich](https://immich.app) server and the
   idle screen becomes a photo frame: the whole library or just the albums, people and tags you
   pick, with slow Ken Burns motion, a blurred fill and an optional clock. The key it needs is
@@ -113,7 +114,7 @@ https://github.com/user-attachments/assets/973e78b3-98b2-4a9f-96a5-fc913f78ac96
   shows the version, and turns green when an update is out.
 - **Made to sit on a shelf** — start on boot, keep the screen on, hide the system bars, rename
   the receiver live without a restart, a green dot on the info button when a new release is out
-  and an update from **About & updates** or from another room, an on-screen launcher between Spotify, Home Assistant and the screensaver, and settings
+  and an update from **About & updates** or from another room, an on-screen launcher between Spotify, Home Assistant and the lock screen, and settings
   tabbed per feature.
 
 ## Install
@@ -151,6 +152,8 @@ The detail lives in [`docs/`](docs/), one page per area:
 - [**Remote control**](docs/remote-control.md) — the control page and HTTP API end to end: every
   card, the QR code, system brightness, Home Assistant, playback takeover, and the security note.
 - [**Build from source**](docs/build.md) — the Gradle build, and rebuilding the Rust native core.
+- [**Clock styles**](docs/clock-styles.md) — make your own clock style: what each line of the file
+  changes, the colours and fonts you can use, and what each error message means.
 - [**How it works**](docs/how-it-works.md) — the architecture, from librespot up to the UI.
 
 ## Work in Progress
@@ -186,6 +189,8 @@ Ideas and votes are welcome in the [issues](https://github.com/SerafiniJose/rust
   ([source](https://github.com/immich-app/immich)) — an open-source, self-hosted photo and video
   library. Rusty reads your photos through Immich's API with a read-only key and bundles none of its
   code; this project is not affiliated with it.
+- The **Snowfall** clock style is made from a [CC0 photo](https://wordpress.org/photos/photo/86265f80f4/)
+  in the WordPress Photo Directory; the snow and the camera move are Rusty's own.
 
 ## Disclaimer
 

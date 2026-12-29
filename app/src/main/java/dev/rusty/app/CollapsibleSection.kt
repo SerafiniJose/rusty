@@ -26,7 +26,11 @@ class CollapsibleSection(
         set(value) {
             field = value
             render()
+            if (value) onExpanded?.invoke()
         }
+
+    /** Runs each time the section opens: for a body that has something to fetch first. */
+    var onExpanded: (() -> Unit)? = null
 
     init {
         header.findViewById<TextView>(R.id.tvSectionTitle).text = title

@@ -18,6 +18,31 @@ high-resolution stream is set, and a snapshot button that saves to Pictures/Rust
 A live view with sound pauses Spotify while it is up and resumes it afterwards. Streams use RTSP
 over TCP by default; turn **Force TCP** off per camera only if yours needs UDP.
 
+## Cameras from Frigate
+
+If you run [Frigate](https://frigate.video), everything about it sits in one place: **Settings →
+Cameras → Frigate** (**Add camera → From Frigate** takes you there too). Type the server's address
+(`frigate.local`, or `http://192.168.1.5:5000` for the open port), its username and password if it
+asks for a sign-in, and press **Connect**. Rusty then lists Frigate's cameras under **On the
+wall**, one switch each: on adds the camera with its name, streams and still, off removes it.
+
+Live view plays Frigate's restream at `rtsp://<frigate>:8554/<camera>`, so the camera itself only
+ever sees Frigate, and the wall takes its stills from Frigate's latest frame, which costs the
+device no decoding. A camera Frigate does not restream cannot be switched on: list it under
+`go2rtc: streams:` in Frigate's config first. A stream with `sub` in its name becomes the stream
+Rusty opens by default and the camera's own name the **MAIN** one.
+
+If the restream has a login of its own (set under `go2rtc: rtsp:` in Frigate's config, and not a
+Frigate user), the section asks for it once, as the stream username and password. It is shared by
+all of Frigate's cameras: after a password change, correct it there and press **Check
+connection**, and every camera follows.
+
+Rusty remembers one Frigate server and its logins, in the encrypted store, until you press
+**Disconnect** (twice, to confirm), which also takes Frigate's cameras off the wall. To move to
+another server, disconnect first. Port 8554 has to be reachable from the device, and the server
+needs a certificate Android trusts if you use `https://`. If a proxy in front of Frigate only lets
+some networks in, the device's network has to be one of them.
+
 ## Share a Rusty device's camera
 
 A Rusty device with a camera can stream it to the others. On that device, turn on **Remote

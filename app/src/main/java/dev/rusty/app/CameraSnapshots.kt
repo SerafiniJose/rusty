@@ -383,6 +383,7 @@ class CameraSnapshots(
 class AndroidSnapshotIo(context: Context) : SnapshotIo {
 
     private val appContext = context.applicationContext
+    private val frigate = FrigateSession.of(appContext)
 
     /**
      * Cancellation-cooperative by three separate means, because `HttpURLConnection` blocks in
@@ -401,7 +402,12 @@ class AndroidSnapshotIo(context: Context) : SnapshotIo {
                 runInterruptible {
                     val first = open(url)
                     holder.set(first)
-                    if (!user.isNullOrEmpty()) {
+                    // A still under the saved Frigate address signs in with Frigate's session
+                    // cookie; the camera's own credentials are its RTSP login and stay out of it.
+                    val frigateStill = frigate.owns(url)
+                    if (frigateStill) {
+                        frigate.cookie()?.let { first.setRequestProperty("Cookie", it) }
+                    } else if (!user.isNullOrEmpty()) {
                         val token = Base64.encodeToString(
                             "$user:${pass ?: ""}".toByteArray(Charsets.UTF_8),
                             Base64.NO_WRAP,
@@ -410,6 +416,15 @@ class AndroidSnapshotIo(context: Context) : SnapshotIo {
                     }
                     if (first.responseCode != HttpURLConnection.HTTP_UNAUTHORIZED) {
                         return@runInterruptible readImage(first, ctx)
+                    }
+                    if (frigateStill) {
+                        // No cookie yet, or it ran out: sign in once with the stored login.
+                        val cookie = frigate.renew() ?: return@runInterruptible null
+                        first.disconnect()
+                        val again = open(url)
+                        holder.set(again)
+                        again.setRequestProperty("Cookie", cookie)
+                        return@runInterruptible readImage(again, ctx)
                     }
                     // Some cameras refuse both an anonymous and a Basic request with a Digest
                     // challenge. Answer it once; a second 401 is a genuine auth failure.
@@ -553,6 +568,7 @@ class AndroidSnapshotIo(context: Context) : SnapshotIo {
                     .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
                     .build()
                 val source = RtspMediaSource.Factory()
+                    .setSocketFactory(RtspBasicAuthFix.socketFactory)
                     .setForceUseRtpTcp(forceTcp)
                     .createMediaSource(MediaItem.fromUri(uri))
                 player.setMediaSource(source)

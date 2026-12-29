@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clock style editor: the way in on devices without a working document picker. The style's text, a
+     preview of it, and Save, which adds the style and uses it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_popup_card"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/hanken_semibold"
+        android:text="Your clock style"
+        android:textColor="@color/ink"
+        android:textSize="16sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColorHint="@color/muted_dim"
+            app:boxStrokeColor="@color/accent_fallback"
+            app:hintTextColor="@color/muted_dim">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etClockStyleText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top|start"
+                android:hint="Clock style text"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textNoSuggestions"
+                android:maxLines="10"
+                android:minLines="6"
+                android:scrollbars="vertical"
+                android:textColor="@color/ink"
+                android:textSize="12sp"
+                android:typeface="monospace" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Preview: the style's field, display face, text pair and accent at a glance. -->
+        <LinearLayout
+            android:id="@+id/clockStylePreview"
+            android:layout_width="220dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="5dp"
+            android:background="@color/bg_base"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tvClockStylePreviewTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/bricolage_regular"
+                android:text="12:34"
+                android:textColor="@color/ink"
+                android:textSize="40sp" />
+
+            <TextView
+                android:id="@+id/tvClockStylePreviewMuted"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/hanken_regular"
+                android:text="Thursday, 17 December"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
+            <View
+                android:id="@+id/viewClockStylePreviewAccent"
+                android:layout_width="96dp"
+                android:layout_height="4dp"
+                android:layout_marginTop="10dp"
+                android:background="@color/accent_fallback" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvClockStyleError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/hanken_regular"
+        android:textColor="@color/dot_red"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClockStyleTemplate"
+            style="@style/Widget.Rusty.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:foreground="@drawable/bg_tv_focus"
+            android:text="Start over" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClockStylePreview"
+            style="@style/Widget.Rusty.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:foreground="@drawable/bg_tv_focus"
+            android:text="Preview" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClockStyleCancel"
+            style="@style/Widget.Rusty.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:foreground="@drawable/bg_tv_focus"
+            android:text="Cancel" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClockStyleSave"
+            style="@style/Widget.Rusty.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:foreground="@drawable/bg_tv_focus"
+            android:text="Save" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ic_launcher_monochrome with a Santa hat in place of the accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:pivotX="67.75"
+        android:pivotY="51"
+        android:scaleX="0.64"
+        android:scaleY="0.64"
+        android:translateX="-13.75"
+        android:translateY="3">
+
+        <!-- Broadcast waves. -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:pathData="M71,41 C78,47 78,61 71,67" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:pathData="M80,31 C94,43 94,65 80,77" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:pathData="M88,22 C108,40 108,68 88,86" />
+
+
+        <!-- Keeps a gap between record and hat: everything except the outline of the brim. -->
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:rotation="-8">
+            <clip-path android:pathData="M-60,-60 V200 H200 V-60 Z M37.85,20.6 H70.15 A7.125,7.125 0,0 1,70.15 34.85 H37.85 A7.125,7.125 0,0 1,37.85 20.6 Z" />
+            <!-- Record as a ring (outer disc minus inner hole) plus center dot. -->
+            <path
+                android:fillColor="#FFFFFF"
+                android:fillType="evenOdd"
+                android:pathData="M54,25 A29,29 0,1 0,54.1 25 Z M54,40 A14,14 0,1 1,53.9 40 Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M54,47 A7,7 0,1 0,54.1 47 Z" />
+        </group>
+
+        <!-- Santa hat, resting on the record. -->
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:rotation="-8">
+            <group
+                android:pivotX="54"
+                android:pivotY="36"
+                android:scaleX="0.95"
+                android:scaleY="0.95"
+                android:translateY="-4">
+                <path
+                    android:fillAlpha="0.6"
+                    android:fillColor="#FFFFFF"
+                    android:pathData="M73,30 C73,15 66,4 54,4 C42,4 33,10 30,20 L36,23 C38,19 41,17 45,17 C40,20 37,25 36,30 Z" />
+                <path
+                    android:fillColor="#FFFFFF"
+                    android:pathData="M32,17.5 A5.5,5.5 0,1 0,32.1 17.5 Z" />
+                <path
+                    android:fillColor="#FFFFFF"
+                    android:pathData="M37,27 H71 A4.5,4.5 0,0 1,71 36 H37 A4.5,4.5 0,0 1,37 27 Z" />
+            </group>
+        </group>
+    </group>
+</vector>

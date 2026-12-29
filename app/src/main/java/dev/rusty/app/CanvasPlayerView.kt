@@ -166,10 +166,11 @@ class CanvasPlayerView @JvmOverloads constructor(
 
     /**
      * Run [onReady] once the loop loaded by the most recent [play] has actually drawn a frame, or
-     * at [deadlineMs] from now if it never does. Exactly one of the two fires, on the main thread.
+     * at [deadlineMs] from now if it never does (null = only ever a real frame). Exactly one of the
+     * two fires, on the main thread.
      * A second call replaces the first; [cancelFirstFrame] drops it.
      */
-    fun onFirstFrame(deadlineMs: Long, onReady: () -> Unit) {
+    fun onFirstFrame(deadlineMs: Long?, onReady: () -> Unit) {
         cancelFirstFrame()
         val p = player ?: run { onReady(); return }
         var settled = false
@@ -185,6 +186,7 @@ class CanvasPlayerView @JvmOverloads constructor(
         }
         firstFrameListener = listener
         p.addListener(listener)
+        if (deadlineMs == null) return
         val deadline = Runnable { settle() }
         firstFrameDeadline = deadline
         postDelayed(deadline, deadlineMs)
@@ -196,6 +198,11 @@ class CanvasPlayerView @JvmOverloads constructor(
         firstFrameListener = null
         firstFrameDeadline?.let { removeCallbacks(it) }
         firstFrameDeadline = null
+    }
+
+    /** Hold the loop on its current frame, or let it run on. No-op before [play]. */
+    fun setPlaying(playing: Boolean) {
+        player?.playWhenReady = playing
     }
 
     /** Stop playback and detach media, keeping the player for reuse. */
@@ -223,6 +230,8 @@ class CanvasPlayerView @JvmOverloads constructor(
 
     val isMutedForTest: Boolean get() = (player?.volume ?: 0f) == 0f
     val isLoopingForTest: Boolean get() = player?.repeatMode == Player.REPEAT_MODE_ALL
+
+    val isPlayingForTest: Boolean get() = player?.playWhenReady == true
 
     /** Instrumentation: true while this view owns an ExoPlayer, and so a video codec. */
     val hasPlayerForTest: Boolean get() = player != null

@@ -102,6 +102,13 @@ object CameraRetryPolicy {
         else -> 15_000L
     }
 
+    /** Failed attempts in a row the live view sits through: one more and it returns to the grid,
+     *  so a dead camera does not hold the screen (and keep it on) for ever. */
+    const val MAX_ATTEMPTS = 5
+
+    /** [attempt] is [LiveState.Reconnecting.attempt]: the failures in a row so far. */
+    fun shouldGiveUp(attempt: Int): Boolean = attempt > MAX_ATTEMPTS
+
     /** Whether a stream that stayed healthy for [healthyPlaybackMs] should reset its retry-attempt count. */
     fun shouldResetAttempts(healthyPlaybackMs: Long): Boolean = healthyPlaybackMs >= 30_000L
 }

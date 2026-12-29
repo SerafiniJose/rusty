@@ -245,6 +245,15 @@ class CameraRetryPolicyTest {
         assertEquals(listOf(2_000L, 4_000L, 8_000L, 15_000L, 15_000L), delays)
     }
 
+    // ---- shouldGiveUp: the live view returns to the grid ----
+
+    @Test
+    fun givesUpOnlyAfterTheFifthFailedAttemptInARow() {
+        assertFalse(CameraRetryPolicy.shouldGiveUp(1))
+        assertFalse(CameraRetryPolicy.shouldGiveUp(5))
+        assertTrue(CameraRetryPolicy.shouldGiveUp(6))
+    }
+
     // ---- shouldResetAttempts threshold ----
 
     @Test

@@ -717,6 +717,16 @@ class CameraFragment : Fragment(), InsetAware, KeyEventTarget, FocusRestorable {
             pendingStreamSwitch = false
             autoFallbackTo = null
         }
+        if (state is LiveState.Reconnecting && CameraRetryPolicy.shouldGiveUp(state.attempt)) {
+            // Posted: this runs inside the player's own callback, and showGrid releases that player.
+            val cameraId = currentCameraId
+            mainHandler.post {
+                if (!isAdded || mode != Mode.LIVE || currentCameraId != cameraId) return@post
+                android.widget.Toast.makeText(requireContext(), R.string.camera_gave_up, android.widget.Toast.LENGTH_LONG).show()
+                showGrid()
+            }
+            return
+        }
         renderOverlay(state)
         if (state is LiveState.Reconnecting) {
             mainHandler.removeCallbacks(reconnectTickRunnable)

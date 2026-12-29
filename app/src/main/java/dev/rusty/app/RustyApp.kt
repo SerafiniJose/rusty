@@ -1,8 +1,10 @@
 package dev.rusty.app
 
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Handler
 import android.os.PowerManager
 import android.os.SystemClock
@@ -113,6 +115,15 @@ class RustyApp : Application() {
             launchHome = { AppForeground.launchHome(this) },
         )
         takeoverCoordinator.start()
+
+        ChristmasIcon.sync(this)
+        // Rusty runs for weeks without a restart, and some devices boot with a wrong clock.
+        registerReceiver(object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) = ChristmasIcon.sync(context)
+        }, IntentFilter(Intent.ACTION_DATE_CHANGED).apply {
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        })
     }
 
     companion object {

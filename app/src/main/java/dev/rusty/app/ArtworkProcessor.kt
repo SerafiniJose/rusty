@@ -15,10 +15,8 @@ data class Artwork(val accent: Int, val wash: Bitmap)
  * every API level.
  *
  * Takes an **already-generated** [Palette] (produced by Palette's async API on a worker
- * thread) rather than generating one here. This is called from Coil's `onSuccess`, which
- * runs on the main thread — generating the palette synchronously would push the pixel
- * histogram onto the UI thread and risk a hitch exactly as the bloom animates. The blur is
- * bounded to 640² and two passes to keep that same main-thread cost small.
+ * thread) rather than generating one here. Call [fromPalette] on a worker thread as well: the
+ * blur (640², two passes) is long enough to drop frames exactly as the bloom animates.
  */
 object ArtworkProcessor {
     private const val WASH_SIZE = 640

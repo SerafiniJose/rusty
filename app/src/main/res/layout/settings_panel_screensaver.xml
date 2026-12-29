@@ -5,267 +5,43 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <!-- Theme: label on the left, the themes as a reflowing row of radio buttons on the right.
-         Deliberately NOT a RadioGroup: RadioGroup only auto-manages RadioButtons that are its
-         DIRECT children, and a Flow-positioned set is not that, so mutual exclusion would silently
-         break. Exclusivity is enforced in SettingsSheet.bindScreensaver instead. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="top"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/hanken_medium"
-            android:text="Theme"
-            android:textColor="@color/ink"
-            android:textSize="16sp" />
-
-        <!-- Themes lay out on ONE row and wrap to a second only when the remaining width cannot
-             hold them (flow_wrapMode="chain"). The container takes the leftover width (0dp +
-             weight) rather than wrap_content, because that leftover IS the space Flow measures
-             against — with wrap_content it would never see a reason to wrap. Radios carry no
-             fixed minWidth: the old 2x2 grid needed one to align columns, a reflowing row does
-             not, and a fixed width would force a wrap earlier than necessary. A hidden radio
-             (Slideshow, when its feature is off) is skipped by Flow and consumes no space. -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1">
-
-            <androidx.constraintlayout.helper.widget.Flow
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:constraint_referenced_ids="rbThemeClock,rbThemeOled,rbThemeCanvas,rbThemeSlideshow"
-                app:flow_horizontalBias="0"
-                app:flow_horizontalGap="24dp"
-                app:flow_horizontalStyle="packed"
-                app:flow_verticalGap="6dp"
-                app:flow_wrapMode="chain"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <RadioButton
-                android:id="@+id/rbThemeClock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
-                android:paddingVertical="4dp"
-                android:buttonTint="@color/accent_fallback"
-                android:fontFamily="@font/hanken_regular"
-                android:foreground="@drawable/bg_tv_focus_switch"
-                android:text="Clock"
-                android:textColor="@color/ink" />
-
-            <RadioButton
-                android:id="@+id/rbThemeOled"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
-                android:paddingVertical="4dp"
-                android:buttonTint="@color/accent_fallback"
-                android:fontFamily="@font/hanken_regular"
-                android:foreground="@drawable/bg_tv_focus_switch"
-                android:text="OLED"
-                android:textColor="@color/ink" />
-
-            <RadioButton
-                android:id="@+id/rbThemeCanvas"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
-                android:paddingVertical="4dp"
-                android:buttonTint="@color/accent_fallback"
-                android:fontFamily="@font/hanken_regular"
-                android:foreground="@drawable/bg_tv_focus_switch"
-                android:text="Spotify Canvas"
-                android:textColor="@color/ink" />
-
-            <RadioButton
-                android:id="@+id/rbThemeSlideshow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
-                android:paddingVertical="4dp"
-                android:buttonTint="@color/accent_fallback"
-                android:fontFamily="@font/hanken_regular"
-                android:foreground="@drawable/bg_tv_focus_switch"
-                android:text="Immich Slideshow"
-                android:textColor="@color/ink"
-                android:visibility="gone" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="14dp"
-        android:layout_marginBottom="14dp"
-        android:background="@color/surface_border" />
-
-    <!-- Clock face: backdrop + text scrim. The backdrop is Clock-theme only; the scrim is shared
-         with the clock overlay in Canvas/Watch, so they live in the same panel instead of a second
-         settings screen. -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="top"
-        android:orientation="horizontal">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/hanken_medium"
-                android:text="Clock background"
-                android:textColor="@color/ink"
-                android:textSize="16sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/hanken_regular"
-                android:text="Clock theme only"
-                android:textColor="@color/muted_dim"
-                android:textSize="13sp" />
-        </LinearLayout>
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1">
-
-            <androidx.constraintlayout.helper.widget.Flow
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:constraint_referenced_ids="rbBackdropAmbient,rbBackdropMidnight,rbBackdropSlate,rbBackdropEmber,rbBackdropPaper"
-                app:flow_horizontalBias="0"
-                app:flow_horizontalGap="24dp"
-                app:flow_horizontalStyle="packed"
-                app:flow_verticalGap="6dp"
-                app:flow_wrapMode="chain"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <RadioButton
-                android:id="@+id/rbBackdropAmbient"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
-                android:paddingVertical="4dp"
-                android:buttonTint="@color/accent_fallback"
-                android:fontFamily="@font/hanken_regular"
-                android:foreground="@drawable/bg_tv_focus_switch"
-                android:text="Ambient"
-                android:textColor="@color/ink" />
-
-            <RadioButton
-                android:id="@+id/rbBackdropMidnight"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
-                android:paddingVertical="4dp"
-                android:buttonTint="@color/accent_fallback"
-                android:fontFamily="@font/hanken_regular"
-                android:foreground="@drawable/bg_tv_focus_switch"
-                android:text="Midnight"
-                android:textColor="@color/ink" />
-
-            <RadioButton
-                android:id="@+id/rbBackdropSlate"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
-                android:paddingVertical="4dp"
-                android:buttonTint="@color/accent_fallback"
-                android:fontFamily="@font/hanken_regular"
-                android:foreground="@drawable/bg_tv_focus_switch"
-                android:text="Slate"
-                android:textColor="@color/ink" />
-
-            <RadioButton
-                android:id="@+id/rbBackdropEmber"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
-                android:paddingVertical="4dp"
-                android:buttonTint="@color/accent_fallback"
-                android:fontFamily="@font/hanken_regular"
-                android:foreground="@drawable/bg_tv_focus_switch"
-                android:text="Ember"
-                android:textColor="@color/ink" />
-
-            <RadioButton
-                android:id="@+id/rbBackdropPaper"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
-                android:paddingVertical="4dp"
-                android:buttonTint="@color/accent_fallback"
-                android:fontFamily="@font/hanken_regular"
-                android:foreground="@drawable/bg_tv_focus_switch"
-                android:text="Paper"
-                android:textColor="@color/ink" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/hanken_medium"
-                android:text="Clock scrim"
+                android:text="Lock screen"
                 android:textColor="@color/ink"
                 android:textSize="16sp" />
 
             <TextView
-                android:id="@+id/tvClockScrimValue"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/hanken_regular"
-                android:text="40%"
+                android:text="Shown when Rusty is idle"
                 android:textColor="@color/muted_dim"
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <com.google.android.material.slider.Slider
-            android:id="@+id/sliderClockScrim"
-            android:layout_width="0dp"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLockScreenPreview"
+            style="@style/Widget.Rusty.Button.Secondary"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_weight="1"
-            android:value="40"
-            android:valueFrom="0"
-            android:valueTo="80"
-            android:stepSize="5"
-            app:haloColor="@color/accent_fallback"
-            app:labelBehavior="gone"
-            app:thumbColor="@color/accent_fallback"
-            app:tickColorActive="@color/white"
-            app:tickColorInactive="@color/muted_dim"
-            app:trackColorActive="@color/accent_fallback"
-            app:trackColorInactive="@color/surface_border" />
+            android:layout_marginStart="12dp"
+            android:foreground="@drawable/bg_tv_focus"
+            android:text="Preview" />
     </LinearLayout>
 
     <View
@@ -275,7 +51,7 @@
         android:layout_marginBottom="14dp"
         android:background="@color/surface_border" />
 
-    <!-- Start after (idle): label + current value on the left, a stepped bar on the right
+    <!-- Start after: label + current value on the left, a stepped bar on the right
          (mirrors the Spotify bitrate selector). -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -292,7 +68,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/hanken_medium"
-                android:text="Start after (idle)"
+                android:text="Start after"
                 android:textColor="@color/ink"
                 android:textSize="16sp" />
 
@@ -331,6 +107,336 @@
         android:layout_marginTop="14dp"
         android:layout_marginBottom="14dp"
         android:background="@color/surface_border" />
+
+    <!-- Show: label on the left, the themes as a reflowing row of radio buttons on the right.
+         OLED is not offered here — it is presented as a Clock *style* in the rowClockStyles row
+         below (its stored/wire id is unchanged). Deliberately NOT a RadioGroup: RadioGroup only
+         auto-manages RadioButtons that are its DIRECT children, and a Flow-positioned set is not
+         that, so mutual exclusion would silently break. Exclusivity is enforced in
+         SettingsSheet.bindScreensaver instead. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="top"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/hanken_medium"
+            android:text="Show"
+            android:textColor="@color/ink"
+            android:textSize="16sp" />
+
+        <!-- Themes lay out on ONE row and wrap to a second only when the remaining width cannot
+             hold them (flow_wrapMode="chain"). The container takes the leftover width (0dp +
+             weight) rather than wrap_content, because that leftover IS the space Flow measures
+             against — with wrap_content it would never see a reason to wrap. Radios carry no
+             fixed minWidth: the old 2x2 grid needed one to align columns, a reflowing row does
+             not, and a fixed width would force a wrap earlier than necessary. A hidden radio
+             (Slideshow, when its feature is off) is skipped by Flow and consumes no space. -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1">
+
+            <androidx.constraintlayout.helper.widget.Flow
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:constraint_referenced_ids="rbThemeClock,rbThemeCanvas,rbThemeSlideshow"
+                app:flow_horizontalBias="0"
+                app:flow_horizontalGap="24dp"
+                app:flow_horizontalStyle="packed"
+                app:flow_verticalGap="6dp"
+                app:flow_wrapMode="chain"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <RadioButton
+                android:id="@+id/rbThemeClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                android:paddingVertical="4dp"
+                android:buttonTint="@color/accent_fallback"
+                android:fontFamily="@font/hanken_regular"
+                android:foreground="@drawable/bg_tv_focus_switch"
+                android:text="Clock"
+                android:textColor="@color/ink" />
+
+            <RadioButton
+                android:id="@+id/rbThemeCanvas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                android:paddingVertical="4dp"
+                android:buttonTint="@color/accent_fallback"
+                android:fontFamily="@font/hanken_regular"
+                android:foreground="@drawable/bg_tv_focus_switch"
+                android:text="Spotify Canvas"
+                android:textColor="@color/ink" />
+
+            <RadioButton
+                android:id="@+id/rbThemeSlideshow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                android:paddingVertical="4dp"
+                android:buttonTint="@color/accent_fallback"
+                android:fontFamily="@font/hanken_regular"
+                android:foreground="@drawable/bg_tv_focus_switch"
+                android:text="Immich Slideshow"
+                android:textColor="@color/ink"
+                android:visibility="gone" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginBottom="14dp"
+        android:background="@color/surface_border" />
+
+    <!-- Clock styles + scrim, shown only while the selected theme reads them (Clock/OLED for the
+         styles, Clock/Canvas for the scrim — see ClockAppearance). The trailing divider lives
+         inside the container so hiding the rows never leaves an orphan double divider. -->
+    <LinearLayout
+        android:id="@+id/clockOptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/rowClockStyles"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/hanken_medium"
+                android:text="Clock style"
+                android:textColor="@color/ink"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <androidx.constraintlayout.helper.widget.Flow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:constraint_referenced_ids="rbBackdropAmbient,rbBackdropMidnight,rbBackdropSlate,rbBackdropEmber,rbBackdropPaper,rbBackdropSnowfall,rbClockStyleOled,rbClockStyleCustom"
+                        app:flow_horizontalBias="0"
+                        app:flow_horizontalGap="24dp"
+                        app:flow_horizontalStyle="packed"
+                        app:flow_verticalGap="6dp"
+                        app:flow_wrapMode="chain"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <RadioButton
+                        android:id="@+id/rbBackdropAmbient"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                        android:paddingVertical="4dp"
+                        android:buttonTint="@color/accent_fallback"
+                        android:fontFamily="@font/hanken_regular"
+                        android:foreground="@drawable/bg_tv_focus_switch"
+                        android:text="Ambient"
+                        android:textColor="@color/ink" />
+
+                    <RadioButton
+                        android:id="@+id/rbBackdropMidnight"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                        android:paddingVertical="4dp"
+                        android:buttonTint="@color/accent_fallback"
+                        android:fontFamily="@font/hanken_regular"
+                        android:foreground="@drawable/bg_tv_focus_switch"
+                        android:text="Midnight"
+                        android:textColor="@color/ink" />
+
+                    <RadioButton
+                        android:id="@+id/rbBackdropSlate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                        android:paddingVertical="4dp"
+                        android:buttonTint="@color/accent_fallback"
+                        android:fontFamily="@font/hanken_regular"
+                        android:foreground="@drawable/bg_tv_focus_switch"
+                        android:text="Slate"
+                        android:textColor="@color/ink" />
+
+                    <RadioButton
+                        android:id="@+id/rbBackdropEmber"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                        android:paddingVertical="4dp"
+                        android:buttonTint="@color/accent_fallback"
+                        android:fontFamily="@font/hanken_regular"
+                        android:foreground="@drawable/bg_tv_focus_switch"
+                        android:text="Ember"
+                        android:textColor="@color/ink" />
+
+                    <RadioButton
+                        android:id="@+id/rbBackdropPaper"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                        android:paddingVertical="4dp"
+                        android:buttonTint="@color/accent_fallback"
+                        android:fontFamily="@font/hanken_regular"
+                        android:foreground="@drawable/bg_tv_focus_switch"
+                        android:text="Paper"
+                        android:textColor="@color/ink" />
+
+                    <RadioButton
+                        android:id="@+id/rbBackdropSnowfall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                        android:paddingVertical="4dp"
+                        android:buttonTint="@color/accent_fallback"
+                        android:fontFamily="@font/hanken_regular"
+                        android:foreground="@drawable/bg_tv_focus_switch"
+                        android:text="Snowfall"
+                        android:textColor="@color/ink" />
+
+                    <!-- OLED is a Clock *style* here, not a Theme: picking it stores theme OLED exactly
+                         as before; the binder checks this radio while that is the stored theme. -->
+                    <RadioButton
+                        android:id="@+id/rbClockStyleOled"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                        android:paddingVertical="4dp"
+                        android:buttonTint="@color/accent_fallback"
+                        android:fontFamily="@font/hanken_regular"
+                        android:foreground="@drawable/bg_tv_focus_switch"
+                        android:text="OLED"
+                        android:textColor="@color/ink" />
+
+                    <!-- The user's own style, named by its file; gone until one is added. The width cap
+                         makes a long name wrap instead of pushing the row off a narrow card. -->
+                    <RadioButton
+                        android:id="@+id/rbClockStyleCustom"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxWidth="200dp"
+                        android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                        android:paddingVertical="4dp"
+                        android:buttonTint="@color/accent_fallback"
+                        android:fontFamily="@font/hanken_regular"
+                        android:foreground="@drawable/bg_tv_focus_switch"
+                        android:textColor="@color/ink"
+                        android:visibility="gone" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnClockStyleAdd"
+                    style="@style/Widget.Rusty.Button.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:foreground="@drawable/bg_tv_focus"
+                    android:text="Add from file…" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnClockStylePaste"
+                    style="@style/Widget.Rusty.Button.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:foreground="@drawable/bg_tv_focus"
+                    android:text="Paste text…"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvClockStyleFeedback"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/hanken_regular"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rowClockScrim"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/hanken_medium"
+                    android:text="Fade background"
+                    android:textColor="@color/ink"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tvClockScrimValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/hanken_regular"
+                    android:text="40%"
+                    android:textColor="@color/muted_dim"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderClockScrim"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:value="40"
+                android:valueFrom="0"
+                android:valueTo="80"
+                android:stepSize="5"
+                app:haloColor="@color/accent_fallback"
+                app:labelBehavior="gone"
+                app:thumbColor="@color/accent_fallback"
+                app:tickColorActive="@color/white"
+                app:tickColorInactive="@color/muted_dim"
+                app:trackColorActive="@color/accent_fallback"
+                app:trackColorInactive="@color/surface_border" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="14dp"
+            android:background="@color/surface_border" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"

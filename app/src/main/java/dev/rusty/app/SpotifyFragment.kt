@@ -38,8 +38,12 @@ import androidx.palette.graphics.Palette
 import com.google.android.material.button.MaterialButton
 import coil.dispose
 import coil.load
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.google.android.material.card.MaterialCardView
 import androidx.annotation.VisibleForTesting
+import androidx.constraintlayout.widget.ConstraintLayout
 import java.util.Locale
 import java.util.TimeZone
 
@@ -87,6 +91,15 @@ class SpotifyFragment : Fragment(), InsetAware, KeyEventTarget, ScreensaverExitT
     private val stepCommit = Runnable { runScrubEffect(scrub.onCommitTimer()) }
     private lateinit var albumArtCard: MaterialCardView
     private lateinit var playingInfo: View
+    /** The info column's transport row; its measured width is the room [applyCoverSize] keeps clear. */
+    private var transportRow: View? = null
+    /** True only for the landscape card (height-percent driven); the portrait card is width-driven. */
+    private var coverSizable = false
+    /** The size currently on the card's layoutParams; [applyCoverSize] no-ops while it matches. */
+    private var appliedCoverSize = CoverSize.SMALL
+    /** Content box the cover was last fitted for; the layout listener re-posts only on a change. */
+    private var coverContentWidthPx = 0
+    private var coverContentHeightPx = 0
     private lateinit var albumArtImage: ImageView
     private lateinit var albumGlyphText: TextView
     private lateinit var rootView: View
@@ -108,6 +121,10 @@ class SpotifyFragment : Fragment(), InsetAware, KeyEventTarget, ScreensaverExitT
     private lateinit var nextButton: ImageButton
     private lateinit var lyricsButton: MaterialButton
 
+    // Held strongly: SharedPreferences keeps its listeners in a weak map.
+    private val coverSizeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == CoverSizeSettings.KEY) applyCoverSize()
+    }
     private lateinit var bloom: BloomController
 
     // Local copy of the receiver name for rendering + broadcast fallbacks; the shell owns the
@@ -228,6 +245,8 @@ class SpotifyFragment : Fragment(), InsetAware, KeyEventTarget, ScreensaverExitT
         // the current snapshot immediately, so this also catches up anything that changed while
         // the screen was stopped (the old explicit renderDashboardState(holder.current) catch-up).
         store.addListener(storeListener)
+        prefs.registerOnSharedPreferenceChangeListener(coverSizeListener)
+        applyCoverSize()    // catch up on a cover-size change made while stopped (first layout re-fits anyway)
         requireContext().registerReceiver(clockTickReceiver, IntentFilter(Intent.ACTION_TIME_TICK))
         updateClock()
         bloom.onVisible()   // starts the mesh only if currently idle
@@ -240,6 +259,7 @@ class SpotifyFragment : Fragment(), InsetAware, KeyEventTarget, ScreensaverExitT
         handler.removeCallbacks(stepCommit)
         runScrubEffect(scrub.onCommitTimer())
         store.removeListener(storeListener)
+        prefs.unregisterOnSharedPreferenceChangeListener(coverSizeListener)
         requireContext().unregisterReceiver(clockTickReceiver)
         bloom.onHidden()    // pauses the mesh while off-screen
         canvasController?.stop()
@@ -375,6 +395,26 @@ class SpotifyFragment : Fragment(), InsetAware, KeyEventTarget, ScreensaverExitT
         durationText = view.findViewById(R.id.tvFullDuration)
         progressBar = view.findViewById(R.id.viewFullProgress)
         albumArtCard = view.findViewById(R.id.albumArtCard)
+        appliedCoverSize = CoverSize.SMALL
+        coverContentWidthPx = 0
+        coverContentHeightPx = 0
+        // Only the landscape card is height-percent driven; the portrait card is width-driven and
+        // must never be resized by code (see CoverSize), so the pref only applies where this is true.
+        coverSizable = (albumArtCard.layoutParams as? ConstraintLayout.LayoutParams)
+            ?.matchConstraintDefaultHeight == ConstraintLayout.LayoutParams.MATCH_CONSTRAINT_PERCENT
+        transportRow = view.findViewById(R.id.transportRow)
+        // Re-fit the cover whenever the padded content box changes (rotation, insets, fullscreen).
+        // Posted because the listener fires inside layout and mutating the card's params there
+        // would re-enter it; only on a real size change, so idle layouts never trigger a re-post.
+        contentLayer.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            val w = v.width - v.paddingLeft - v.paddingRight
+            val h = v.height - v.paddingTop - v.paddingBottom
+            if (w > 0 && h > 0 && (w != coverContentWidthPx || h != coverContentHeightPx)) {
+                coverContentWidthPx = w
+                coverContentHeightPx = h
+                contentLayer.post { applyCoverSize() }
+            }
+        }
         playingInfo = view.findViewById(R.id.playingInfo)
         albumArtImage = view.findViewById(R.id.ivFullAlbumArt)
         albumArtIncoming = view.findViewById(R.id.ivFullAlbumArtIncoming)
@@ -605,6 +645,8 @@ class SpotifyFragment : Fragment(), InsetAware, KeyEventTarget, ScreensaverExitT
         // Two boundaries in quick succession (skip, skip): land the dissolve in flight first, so
         // its cover is the one the next dissolve fades over.
         landDissolve()
+        // Counted for a missing cover too, so the last cover's wash cannot land after it is gone.
+        val req = ++artworkRequestId
 
         if (url.isNullOrBlank()) {
             albumArtImage.setImageDrawable(null)
@@ -629,7 +671,6 @@ class SpotifyFragment : Fragment(), InsetAware, KeyEventTarget, ScreensaverExitT
         }
         val target = if (dissolving) albumArtIncoming else albumArtImage
 
-        val req = ++artworkRequestId
         target.load(url) {
             // Coil's own fade would race ours; when we dissolve, the dissolve owns the fade.
             crossfade(!dissolving)
@@ -651,16 +692,24 @@ class SpotifyFragment : Fragment(), InsetAware, KeyEventTarget, ScreensaverExitT
                         return@listener
                     }
                     // Palette runs its pixel histogram on a worker thread and calls back on the
-                    // main thread; the remaining accent math + 640px blur are cheap to apply here.
+                    // main thread; the 640px blur goes to a worker too, so a new cover drops no frames.
                     Palette.from(bitmap).generate { palette ->
                         if (req != artworkRequestId) return@generate
                         if (view == null || viewLifecycleOwner.lifecycle.currentState < Lifecycle.State.STARTED) return@generate
-                        val artwork = ArtworkProcessor.fromPalette(palette, bitmap, DEFAULT_ACCENT)
-                        if (dissolving) {
-                            startDissolve(artwork, state.autoAdvanced)
-                        } else {
-                            washImage.setImageBitmap(artwork.wash)
-                            applyAccent(artwork.accent)
+                        val owner = viewLifecycleOwner
+                        owner.lifecycleScope.launch {
+                            val artwork = withContext(Dispatchers.Default) {
+                                ArtworkProcessor.fromPalette(palette, bitmap, DEFAULT_ACCENT)
+                            }
+                            // The track or the screen may have moved on while it blurred.
+                            if (req != artworkRequestId) return@launch
+                            if (owner.lifecycle.currentState < Lifecycle.State.STARTED) return@launch
+                            if (dissolving) {
+                                startDissolve(artwork, state.autoAdvanced)
+                            } else {
+                                washImage.setImageBitmap(artwork.wash)
+                                applyAccent(artwork.accent)
+                            }
                         }
                     }
                 }
@@ -781,6 +830,51 @@ class SpotifyFragment : Fragment(), InsetAware, KeyEventTarget, ScreensaverExitT
         playPauseButton.backgroundTintList = ColorStateList.valueOf(color)
         eyebrowText.setTextColor(color)
         lyricsButton.setTextColor(color)
+    }
+
+    /**
+     * Sizes the landscape cover card for the stored [CoverSize] pref: only the card's
+     * ConstraintLayout height mode/percent/margins change (SMALL = the 2.9 percent, LARGE = the
+     * 2.8.2 spread + 56dp/8dp margins), and [CoverSizeSettings.fit] steps the size down when the
+     * info column would lose room for its transport row. No-op in portrait — that card is
+     * width-driven and must keep its own size.
+     */
+    private fun applyCoverSize() {
+        if (!coverSizable || view == null) return
+        val w = contentLayer.width - contentLayer.paddingLeft - contentLayer.paddingRight
+        val h = contentLayer.height - contentLayer.paddingTop - contentLayer.paddingBottom
+        if (w <= 0 || h <= 0) return
+        val density = resources.displayMetrics.density
+        // UNSPECIFIED lets the wrap_content row ask for exactly its content width; measuring works
+        // even while playingInfo is GONE (idle), so the fit does not depend on playback state.
+        val row = transportRow
+        val infoMin = if (row == null) 0 else {
+            row.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            // The row keeps the Lyrics width free on the left too, so play/pause stays centred.
+            row.measuredWidth + lyricsButton.measuredWidth
+        }
+        val effective = CoverSizeSettings.fit(CoverSizeSettings.get(prefs), w, h, density, infoMin)
+        if (effective == appliedCoverSize) return
+        appliedCoverSize = effective
+        val lp = albumArtCard.layoutParams as ConstraintLayout.LayoutParams
+        when (effective) {
+            CoverSize.SMALL -> {
+                lp.matchConstraintDefaultHeight = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT_PERCENT
+                lp.matchConstraintPercentHeight = CoverSizeSettings.SMALL_PERCENT
+            }
+            CoverSize.MEDIUM -> {
+                lp.matchConstraintDefaultHeight = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT_PERCENT
+                lp.matchConstraintPercentHeight = CoverSizeSettings.MEDIUM_PERCENT
+            }
+            CoverSize.LARGE -> {
+                lp.matchConstraintDefaultHeight = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT_SPREAD
+                lp.matchConstraintPercentHeight = 1f
+            }
+        }
+        lp.topMargin = if (effective == CoverSize.LARGE) (CoverSizeSettings.LARGE_MARGIN_TOP_DP * density).toInt() else 0
+        lp.bottomMargin = if (effective == CoverSize.LARGE) (CoverSizeSettings.LARGE_MARGIN_BOTTOM_DP * density).toInt() else 0
+        // Re-assigning the params triggers requestLayout, so ConstraintLayout re-solves the card.
+        albumArtCard.layoutParams = lp
     }
 
     private fun schedulePlaybackClockTick(state: ReceiverDashboardState) {

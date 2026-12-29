@@ -171,6 +171,33 @@ class HomeActivity : AppCompatActivity(), ShellHost {
         cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
     }
 
+    // ---- Clock style file (Storage Access Framework) ----------------------------------------
+    /** One pending pick at a time; dropped (nothing changes) if the process dies meanwhile. */
+    private var clockStyleFileCallback: ((android.net.Uri?) -> Unit)? = null
+
+    private val clockStyleFileLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val callback = clockStyleFileCallback
+            clockStyleFileCallback = null
+            callback?.invoke(uri)
+        }
+
+    /**
+     * Opens the system document picker for a clock style file; [onResult] gets null when nothing was
+     * picked. Returns false when the device has no picker (some Fire OS builds ship without one).
+     */
+    fun pickClockStyleFile(onResult: (android.net.Uri?) -> Unit): Boolean {
+        clockStyleFileCallback = onResult
+        return try {
+            // Some providers label .json as text/plain or octet-stream; the parser is the real gate.
+            clockStyleFileLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+            true
+        } catch (e: android.content.ActivityNotFoundException) {
+            clockStyleFileCallback = null
+            false
+        }
+    }
+
     /** Entry point for the DLNA Player settings tab's Start button. */
     fun startDlnaPlayer() {
         val needsAsk = android.os.Build.VERSION.SDK_INT >= 33 &&

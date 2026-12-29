@@ -3,12 +3,29 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_base">
+    android:background="@color/bg_base"
+    android:clipChildren="false">
 
     <dev.rusty.app.AmbientMeshView
         android:id="@+id/ssMesh"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+
+    <!-- Snowfall only: its first frame as a still, and the looping video that fades in over it. -->
+    <ImageView
+        android:id="@+id/ssSnowStill"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <dev.rusty.app.CanvasPlayerView
+        android:id="@+id/ssSnow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:visibility="gone" />
 
     <!-- Soft scrim centred on the numerals. The backdrop radios in settings choose the field; this
          keeps the clock legible over both the moving mesh and the flat gradients. -->
@@ -40,6 +57,7 @@
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"

@@ -411,7 +411,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/hanken_regular"
-                android:text="Show photos from your Immich server as a screensaver theme"
+                android:text="Show photos from your Immich server on the lock screen"
                 android:textColor="@color/muted_dim"
                 android:textSize="13sp" />
         </LinearLayout>

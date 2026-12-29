@@ -20,6 +20,9 @@ class CanvasPlayerViewTest {
             assertTrue("Canvas audio must be muted (librespot is the real audio)", view.isMutedForTest)
             assertTrue("Canvas must loop", view.isLoopingForTest)
             assertTrue("Canvas owns a codec while playing", view.hasPlayerForTest)
+            view.setPlaying(false)
+            assertFalse("setPlaying(false) must hold the loop", view.isPlayingForTest)
+            assertTrue("a held loop keeps its frame, so its player", view.hasPlayerForTest)
             view.release()
             assertFalse("release() must free the codec", view.hasPlayerForTest)
         }

@@ -166,7 +166,7 @@
         android:layout_margin="@dimen/screensaver_chrome_margin"
         android:alpha="0"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Exit screensaver"
+        android:contentDescription="Exit lock screen"
         android:foreground="@drawable/bg_tv_focus"
         android:scaleType="centerInside"
         android:src="@drawable/ic_close"

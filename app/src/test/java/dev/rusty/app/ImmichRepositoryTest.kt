@@ -260,4 +260,32 @@ class ImmichRepositoryTest {
         val result = (ImmichRepository { _, _, _, _ -> ImmichHttpResponse(200, "not json") }).fetchCurrentUser(cfg)
         assertEquals(ImmichResult.Error(ImmichErrorKind.UNREACHABLE), result)
     }
+
+    // ---- a reply that breaks off, over the real HTTP client -----------------------------------
+
+    /** Announces 100 bytes of body, sends two, and hangs up. */
+    private fun albumsFromServerThatHangsUp(status: String): ImmichResult<Set<String>> =
+        java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress()).use { server ->
+            val serving = kotlin.concurrent.thread {
+                server.accept().use { socket ->
+                    val request = socket.getInputStream().bufferedReader()
+                    while (request.readLine().orEmpty().isNotEmpty()) Unit
+                    socket.getOutputStream().write(
+                        "HTTP/1.1 $status\r\nTransfer-Encoding: chunked\r\n\r\n64\r\n[]".toByteArray()
+                    )
+                }
+            }
+            val result = ImmichRepository()
+                .fetchSharedAlbumIds(ImmichConfig("http://127.0.0.1:${server.localPort}", "KEY"))
+            serving.join(5_000)
+            result
+        }
+
+    @Test fun `a reply cut off halfway is a failure, not an empty library`() {
+        assertEquals(ImmichResult.Error(ImmichErrorKind.UNREACHABLE), albumsFromServerThatHangsUp("200 OK"))
+    }
+
+    @Test fun `a refused key is still a refused key when its reply is cut off`() {
+        assertEquals(ImmichResult.Error(ImmichErrorKind.AUTH), albumsFromServerThatHangsUp("401 Unauthorized"))
+    }
 }

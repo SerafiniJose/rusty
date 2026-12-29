@@ -275,6 +275,12 @@ class CameraSettingsPanel(private val ctx: SettingsPanelContext) : SettingsPanel
             panel.findViewById(R.id.headCamCameras), panel.findViewById(R.id.bodyCamCameras),
             "Cameras", startExpanded = false,
         )
+        val frigateSection = CollapsibleSection(
+            panel.findViewById(R.id.headCamFrigate), panel.findViewById(R.id.bodyCamFrigate),
+            "Frigate", startExpanded = false,
+        )
+        /** Null until the camera list below is wired; renderCameraList runs once before that. */
+        var frigate: FrigateSettingsSection? = null
         val behaviorSection = CollapsibleSection(
             panel.findViewById(R.id.headCamBehavior), panel.findViewById(R.id.bodyCamBehavior),
             "Grid", startExpanded = false,
@@ -394,8 +400,25 @@ class CameraSettingsPanel(private val ctx: SettingsPanelContext) : SettingsPanel
                 cameraListContainer.addView(row)
             }
             renderSummary()
+            // A Frigate camera deleted or renamed in the list above shows in its section too.
+            frigate?.refresh()
         }
         renderCameraList()
+        frigate = FrigateSettingsSection(
+            activity = activity,
+            scope = scope,
+            prefs = prefs,
+            secrets = secrets,
+            section = frigateSection,
+            header = panel.findViewById(R.id.headCamFrigate),
+            body = panel.findViewById(R.id.bodyCamFrigate),
+            cameras = { cameras },
+            save = { next ->
+                cameras = next
+                CameraStore.save(prefs, cameras)
+                renderCameraList()
+            },
+        )
 
         val statusListener: () -> Unit = { repaintRows() }
         CameraStatusRelay.addListener(statusListener)
@@ -436,6 +459,7 @@ class CameraSettingsPanel(private val ctx: SettingsPanelContext) : SettingsPanel
                 ownDeviceId = ControlSettings.deviceId(prefs),
                 askCredentials = ::openDiscoveryCredentialsDialog,
                 onManual = { openAddForm(null) },
+                onFrigate = { frigate?.open() },
                 onResolved = { openAddForm(it) },
             ).show()
         }
@@ -997,6 +1021,7 @@ private object RtspProbe {
                     }
                 })
                 val source = androidx.media3.exoplayer.rtsp.RtspMediaSource.Factory()
+                    .setSocketFactory(RtspBasicAuthFix.socketFactory)
                     .setForceUseRtpTcp(forceTcp)
                     .createMediaSource(androidx.media3.common.MediaItem.fromUri(uri))
                 player.setMediaSource(source)

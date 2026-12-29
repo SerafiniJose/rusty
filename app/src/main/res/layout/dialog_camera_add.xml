@@ -136,6 +136,54 @@
                     android:textSize="18sp" />
             </LinearLayout>
 
+            <!-- A shortcut: Frigate is set up in its own settings section (FrigateSettingsSection). -->
+            <LinearLayout
+                android:id="@+id/rowCamAddFrigate"
+                android:paddingHorizontal="@dimen/tv_focus_ring_gap"
+                android:layout_marginHorizontal="@dimen/tv_focus_ring_gap_offset"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="@drawable/bg_tv_focus"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="10dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/hanken_medium"
+                        android:text="From Frigate"
+                        android:textColor="@color/ink"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/hanken_regular"
+                        android:text="Opens Frigate settings, where you pick its cameras"
+                        android:textColor="@color/muted_dim"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="@font/hanken_regular"
+                    android:importantForAccessibility="no"
+                    android:text="›"
+                    android:textColor="@color/muted_dim"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/rowCamAddManual"
                 android:paddingHorizontal="@dimen/tv_focus_ring_gap"

@@ -303,12 +303,13 @@ class ImmichRepository(private val http: ImmichHttp = defaultHttp()) {
                 if (body != null) conn.outputStream.use { it.write(body.toByteArray()) }
                 val code = conn.responseCode
                 val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                // Capped: a buggy or hostile self-hosted server must not stream until OOM. Keep
-                // the status code when the body is oversized, so a huge 401 still maps to AUTH.
+                // Capped: a buggy or hostile self-hosted server must not stream until OOM. An error
+                // reply keeps its status without its body, so a huge 401 still maps to AUTH; a
+                // success whose body is oversized or cut off is a failure, not an empty answer.
                 val bytes = try {
                     stream?.use { readCappedSoapBody(it, MAX_IMMICH_RESPONSE_BYTES) }
                 } catch (e: java.io.IOException) {
-                    Log.w(TAG, "immich response body over cap", e)
+                    if (code in 200..299) throw e
                     null
                 }
                 ImmichHttpResponse(code, bytes?.decodeToString())

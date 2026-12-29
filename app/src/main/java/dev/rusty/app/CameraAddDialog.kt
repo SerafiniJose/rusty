@@ -49,6 +49,7 @@ internal data class DiscoveryPrefill(
  * tapping a result asks for the camera's login ([askCredentials]), resolves its streams over
  * ONVIF and hands a [DiscoveryPrefill] to [onResolved], which opens the Add form. [onManual]
  * opens it empty. The card dismisses itself before either callback so the form is the only card up.
+ * "From Frigate" is only a way out: [onFrigate] opens the Frigate settings section.
  *
  * Replaces the old Discovery settings section: the scan is now something you meet on the way to
  * adding a camera instead of a second place to know about.
@@ -72,6 +73,7 @@ internal class CameraAddCard(
         onSubmit: (username: String, password: String) -> Unit,
     ) -> Unit,
     private val onManual: () -> Unit,
+    private val onFrigate: () -> Unit,
     private val onResolved: (DiscoveryPrefill) -> Unit,
 ) {
     fun show() {
@@ -404,6 +406,7 @@ internal class CameraAddCard(
             addressField.requestFocus()
         }
         manualRow.setOnClickListener { card.dismiss(); onManual() }
+        root.findViewById<View>(R.id.rowCamAddFrigate).setOnClickListener { card.dismiss(); onFrigate() }
         manualButton.setOnClickListener { card.dismiss(); onManual() }
         cancelButton.setOnClickListener { card.dismiss() }
         lookupButton.setOnClickListener { lookUpAddress() }

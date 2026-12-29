@@ -230,6 +230,7 @@
             android:id="@+id/tvEyebrow"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:fontFamily="@font/hanken_semibold"
             android:letterSpacing="0.18"
             android:text="PLAYING ON THIS SPEAKER"
@@ -242,6 +243,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:ellipsize="end"
+            android:gravity="center_horizontal"
             android:fontFamily="@font/bricolage_regular"
             android:maxLines="2"
             android:text="Waiting for Spotify"
@@ -254,6 +256,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:ellipsize="end"
+            android:gravity="center_horizontal"
             android:fontFamily="@font/hanken_regular"
             android:maxLines="1"
             android:text="Select this receiver from Spotify"
@@ -301,12 +304,17 @@
 
         <LinearLayout
             android:id="@+id/transportRow"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="start"
             android:layout_marginTop="24dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <!-- Balances the Lyrics side, so play/pause sits on the title's centre line. -->
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
             <ImageButton
                 android:id="@+id/btnPrev"
@@ -350,27 +358,33 @@
 
             <!-- A text action, not a filled dialog button: on this screen the only filled control
                  is play/pause, and the accent follows the cover (tinted in applyAccent). -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLyrics"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="56dp"
-                android:layout_marginStart="20dp"
-                android:fontFamily="@font/hanken_semibold"
-                android:foreground="@drawable/bg_tv_focus"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:letterSpacing="0.18"
-                android:minWidth="0dp"
-                android:nextFocusLeft="@id/btnNext"
-                android:nextFocusRight="@id/btnSettings"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:text="Lyrics"
-                android:textAllCaps="true"
-                android:textColor="@color/accent_fallback"
-                android:textSize="12sp"
-                app:rippleColor="@color/accent_fallback" />
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLyrics"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="56dp"
+                    android:layout_gravity="end"
+                    android:fontFamily="@font/hanken_semibold"
+                    android:foreground="@drawable/bg_tv_focus"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:letterSpacing="0.18"
+                    android:minWidth="0dp"
+                    android:nextFocusLeft="@id/btnNext"
+                    android:nextFocusRight="@id/btnSettings"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="Lyrics"
+                    android:textAllCaps="true"
+                    android:textColor="@color/accent_fallback"
+                    android:textSize="12sp"
+                    app:rippleColor="@color/accent_fallback" />
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -65,6 +65,19 @@ object RtspClientMessages {
      * wire for nothing.
      */
     fun readResponse(input: DataInputStream): RtspClientResponse? {
+        // Interleaved frames can arrive before the reply: a Reolink E1 Pro (BC Streaming Media,
+        // fw v3.1.0.4417) sends an RTCP sender report ahead of every `PLAY` 200 OK. Skip them at
+        // the message boundary; [input] must support mark/reset (every caller wraps a
+        // BufferedInputStream). Dropping them is safe for the sniffer: the camera repeats SPS/PPS.
+        while (true) {
+            input.mark(1)
+            val first = input.read()
+            if (first < 0) return null
+            if (first != '$'.code) { input.reset(); break }
+            val channel = input.read()
+            if (channel < 0) return null
+            input.readFully(ByteArray(input.readUnsignedShort()))
+        }
         val lines = readHead(input) ?: return null
         val statusLine = lines.firstOrNull() ?: throw IOException("empty response")
         val parts = statusLine.split(' ', limit = 3)

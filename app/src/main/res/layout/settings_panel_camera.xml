@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Camera settings tab: two collapsible sections (Cameras / Grid; ONVIF discovery lives in the Add camera card), same shape
+<!-- Camera settings tab: collapsible sections (Cameras / Frigate / Grid / Share; ONVIF discovery lives in the Add camera card), same shape
      as SlideshowSettingsPanel's Server/Filters/Display. Root is a plain LinearLayout — the panel
      container already scrolls (bottom_sheet_settings.xml). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -112,6 +112,220 @@
         android:layout_height="1dp"
         android:background="@color/surface_border" />
 
+    <!-- FRIGATE: the server, its two logins and one switch per camera, all in one place
+         (FrigateSettingsSection). The stream login row only shows when the restream asks for one. -->
+
+    <include
+        android:id="@+id/headCamFrigate"
+        layout="@layout/view_settings_section_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/tv_focus_ring_gap_offset" />
+
+    <LinearLayout
+        android:id="@+id/bodyCamFrigate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="14dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/hanken_regular"
+            android:text="Show the cameras your Frigate server already has. Leave the sign-in empty if Frigate asks for none."
+            android:textColor="@color/muted_dim"
+            android:textSize="13sp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="Frigate address"
+            android:textColorHint="@color/muted_dim"
+            app:boxStrokeColor="@color/accent_fallback"
+            app:hintTextColor="@color/muted_dim">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etFrigateAddress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/hanken_regular"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textUri"
+                android:maxLines="1"
+                android:textColor="@color/ink" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="Frigate username"
+            android:textColorHint="@color/muted_dim"
+            app:boxStrokeColor="@color/accent_fallback"
+            app:hintTextColor="@color/muted_dim">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etFrigateUser"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/hanken_regular"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/ink" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="Frigate password"
+            android:textColorHint="@color/muted_dim"
+            app:boxStrokeColor="@color/accent_fallback"
+            app:endIconMode="password_toggle"
+            app:endIconTint="@color/muted_dim"
+            app:hintTextColor="@color/muted_dim">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etFrigatePass"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/hanken_regular"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLines="1"
+                android:textColor="@color/ink" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <LinearLayout
+            android:id="@+id/rowFrigateStream"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/hanken_regular"
+                android:text="Frigate's video streams have a login of their own. It is the go2rtc one, not a Frigate user."
+                android:textColor="@color/muted_dim"
+                android:textSize="13sp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:hint="Stream username"
+                android:textColorHint="@color/muted_dim"
+                app:boxStrokeColor="@color/accent_fallback"
+                app:hintTextColor="@color/muted_dim">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etFrigateStreamUser"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/hanken_regular"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:textColor="@color/ink" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:hint="Stream password"
+                android:textColorHint="@color/muted_dim"
+                app:boxStrokeColor="@color/accent_fallback"
+                app:endIconMode="password_toggle"
+                app:endIconTint="@color/muted_dim"
+                app:hintTextColor="@color/muted_dim">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etFrigateStreamPass"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/hanken_regular"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword"
+                    android:maxLines="1"
+                    android:textColor="@color/ink" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFrigateConnect"
+                style="@style/Widget.Rusty.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:foreground="@drawable/bg_tv_focus"
+                android:text="Connect" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFrigateDisconnect"
+                style="@style/Widget.Rusty.Button.Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:foreground="@drawable/bg_tv_focus"
+                android:text="Disconnect"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvFrigateStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/hanken_regular"
+            android:textColor="@color/muted_dim"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvFrigateWallLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="@font/hanken_medium"
+            android:text="On the wall"
+            android:textColor="@color/ink"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/frigateCameraList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/surface_border" />
+
     <!-- GRID: layout, page rotation (paging only), refresh. Ordered by how much each changes the wall. -->
 
     <include
@@ -147,7 +361,6 @@
             android:textSize="13sp" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_marginStart="@dimen/tv_focus_ring_gap_offset"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp">
@@ -435,7 +648,6 @@
                 android:textSize="16sp" />
 
             <RadioGroup
-                android:layout_marginStart="@dimen/tv_focus_ring_gap_offset"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -487,7 +699,6 @@
                 android:textSize="16sp" />
 
             <RadioGroup
-                android:layout_marginStart="@dimen/tv_focus_ring_gap_offset"
                 android:id="@+id/rgCamShareQuality"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -547,7 +758,6 @@
                 android:textSize="16sp" />
 
             <RadioGroup
-                android:layout_marginStart="@dimen/tv_focus_ring_gap_offset"
                 android:id="@+id/rgCamShareTier"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -603,7 +813,6 @@
                 android:textSize="16sp" />
 
             <RadioGroup
-                android:layout_marginStart="@dimen/tv_focus_ring_gap_offset"
                 android:id="@+id/rgCamShareFps"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
