@@ -69,8 +69,9 @@ https://github.com/user-attachments/assets/973e78b3-98b2-4a9f-96a5-fc913f78ac96
   starts, not when the old track has fully faded out.
 - **Ambient now-playing screen** — album-art colour wash, drifting mesh background, accent-aware
   theming, and time-aligned **lyrics** that scroll with the track, active line highlighted.
-  Optionally the track's looping **Spotify Canvas** video in place of static art. Drag the
-  progress bar to seek, or focus it and step through the track with a remote.
+  Optionally the track's looping **Spotify Canvas** video in place of static art. The cover comes
+  in three sizes. Drag the progress bar to seek, or focus it and step through the track with a
+  remote.
 - **Playback takeover** — when a phone or laptop starts playing on this receiver, Rusty can wake
   the screen and bring itself to the front. Both toggles off by default. See
   [Playback takeover](docs/remote-control.md#playback-takeover).
@@ -100,8 +101,8 @@ https://github.com/user-attachments/assets/973e78b3-98b2-4a9f-96a5-fc913f78ac96
   long as it is spoken.
 - **Cameras** — a wall of your RTSP cameras as snapshot tiles that refresh on a timer, and a tap
   or OK away a full-screen live view with sound, a sub/main switch and a snapshot button. Add
-  them by ONVIF scan, by address or by hand. A Rusty with its own camera can share it to the
-  others. See [Cameras](docs/cameras.md).
+  them from your [Frigate](https://frigate.video) server, by ONVIF scan, by address or by hand. A
+  Rusty with its own camera can share it to the others. See [Cameras](docs/cameras.md).
 
 **Living with it**
 
@@ -120,17 +121,17 @@ https://github.com/user-attachments/assets/973e78b3-98b2-4a9f-96a5-fc913f78ac96
 ## Install
 
 1. Go to the [**Releases**](https://github.com/SerafiniJose/rusty/releases/latest) page.
-2. Download the `.apk` for the latest release (e.g. `rusty-v2.8.1.apk`).
+2. Download the `.apk` for the latest release (e.g. `rusty-v2.9.0.apk`).
 3. Sideload it onto your device:
    ```bash
-   adb install -r rusty-v2.8.1.apk
+   adb install -r rusty-v2.9.0.apk
    ```
    (Or enable "Install unknown apps" and open the APK directly on the device.)
 4. Launch the app — it begins advertising as a Connect target right away.
 
-> The published APK is **debug-signed** (built with `assembleDebug`). It installs and runs fine for
-> sideloading; if you later switch to a release-signed build, uninstall first to avoid a signature
-> conflict on upgrade.
+> Every release since 2.1.0 is signed with the same key, so a new version installs over the old one
+> and keeps your settings. Coming from 2.0.0 or earlier, or from a build you made yourself,
+> uninstall that one first; this clears its settings.
 
 ## Remote control is open by default — read this first
 
@@ -147,8 +148,8 @@ The detail lives in [`docs/`](docs/), one page per area:
 
 - [**Requirements**](docs/requirements.md) — what Rusty needs from your device and network, and
   the exact read-only permissions for an Immich API key.
-- [**Cameras**](docs/cameras.md) — adding RTSP cameras, the snapshot wall and live view, and
-  sharing one Rusty device's own camera to the others.
+- [**Cameras**](docs/cameras.md) — adding RTSP cameras, connecting Frigate, the snapshot wall and
+  live view, and sharing one Rusty device's own camera to the others.
 - [**Remote control**](docs/remote-control.md) — the control page and HTTP API end to end: every
   card, the QR code, system brightness, Home Assistant, playback takeover, and the security note.
 - [**Build from source**](docs/build.md) — the Gradle build, and rebuilding the Rust native core.

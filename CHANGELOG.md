@@ -7,50 +7,43 @@ All notable changes to Rusty are documented here. The format follows
 The section matching each release tag is published as that release's notes and is
 what the app shows under **About & updates → What's new**.
 
-## [Unreleased]
+## [2.9.0] - 2026-12-31
+
+Happy New Year! May your 2027 be full of good music.
+
+Rusty has passed 1,000 downloads, and that is thanks to you. Thank you to
+everyone who uses it, reports problems and suggests ideas.
+
+A big thank you to HazZelnutz, pculebras and Ibi-bit, who contributed code to
+Rusty.
 
 ### Added
-- Cameras from Frigate: Settings → Cameras → Frigate takes your Frigate
-  server's address and sign-in, then lists its cameras with one switch each
-  to put them on the wall. Live view plays Frigate's restream and the wall
-  shows Frigate's latest frame, so the camera itself only ever talks to
-  Frigate. If the restream has a login of its own, you enter it once and
-  every Frigate camera uses it.
-- Clock styles for the lock screen: Ambient, Midnight, Slate, Ember and a light
-  one, Paper. Fade background keeps the time readable, and works on Spotify
-  Canvas too. Thanks to Ibi-bit (PR #16).
-- Snowfall, a clock style with snow falling over a forest at night while the view
-  drifts slowly forward. It holds still while music is loaded.
-- Your own clock style from a file. Pick the colours and lettering in a small
-  text file, then add it in Settings → Lock screen. The clock styles page in
-  Rusty's docs explains every line.
+- Cameras from Frigate: enter your Frigate server in Settings → Cameras, then
+  choose which of its cameras to show.
+- Clock styles for the lock screen: Ambient, Midnight, Slate, Ember and Paper.
+  Thanks to Ibi-bit (PR #16).
+- Snowfall, a clock style with falling snow, and your own clock style from a
+  file.
 - A Preview button in Settings → Lock screen.
-- Cover size, in Settings → Spotify: Small, Medium or Large artwork on the
-  Now Playing screen.
-- A Lyrics button next to the playback controls. Tapping the cover still opens
-  lyrics too. Thanks to Ibi-bit (PR #19).
-- Rusty's icon wears a Santa hat from 24 to 31 December.
+- Small, Medium or Large cover on Now Playing, in Settings → Spotify.
+- A Lyrics button next to the playback controls. Thanks to Ibi-bit (PR #19).
+- Rusty's icon wears a Santa hat from 21 December to 6 January.
 
 ### Changed
-- Now Playing has a new layout, with a smaller cover and centred text and
-  controls. Choose Large under Cover size for the previous cover. Thanks to
-  Ibi-bit (PR #19).
-- The Screensaver settings are now called Lock screen, with Start after at the
-  top.
-- OLED is now one of the clock styles instead of a separate choice. If you
-  already use it, nothing changes.
+- Now Playing has a new layout with a smaller cover; choose Large for the
+  previous size. Thanks to Ibi-bit (PR #19).
+- The Screensaver settings are now called Lock screen, and OLED is one of the
+  clock styles.
 
 ### Fixed
-- The background behind Now Playing is a smooth blur of the cover instead of
-  coloured blocks. Thanks to Ibi-bit (PR #17).
-- Stopping the Spotify receiver and starting it again quickly no longer risks
-  a crash. Thanks to Ibi-bit (PR #27).
+- The background behind Now Playing is a smooth blur instead of coloured
+  blocks. Thanks to Ibi-bit (PR #17).
+- Restarting the Spotify receiver quickly no longer risks a crash. Thanks to
+  Ibi-bit (PR #27).
 - The control page opens from an IPv6 address. Thanks to Ibi-bit (PR #23).
-- Oversized replies from Immich or the network, and saved passwords that can't
-  be read, no longer risk crashing Rusty. Thanks to Ibi-bit (PR #24).
-- Live view works on cameras that send extra data before they answer, such as
-  the Reolink E1 Pro.
-- The first choice in a row of settings no longer has its circle cut off.
+- Oversized network replies and unreadable saved passwords no longer risk a
+  crash. Thanks to Ibi-bit (PR #24).
+- Live view works on more cameras, such as the Reolink E1 Pro.
 
 ## [2.8.2] - 2026-10-21
 
